@@ -1,0 +1,25 @@
+"""Escribe voces.json con las voces de disenar.py: nombre, estilo, descripcion y lo que dice cada grabacion de referencia."""
+
+import json
+import os
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+from disenar import V  # noqa: E402
+
+# lo que dice cada grabacion con emocion (emociones.py), solo de las que existen
+TONOS = json.load(open("tonos.json"))
+T = {"Terror": "#c9a3f5", "Historias": "#ffd479", "TikTok": "#ff9ecb", "Tutorial": "#8fd3ff", "Emotivo": "#ffb59e", "Épico": "#a5e39a"}
+
+
+def tonos(i):
+    return {k: x for k, x in TONOS.items() if os.path.exists(f"../../recursos/voces/{i}-{k}.ogg")}
+
+
+L = [
+    {"id": i, "nombre": n, "estilo": e, "detalle": d[0].upper() + d[1:], "mujer": g == "m", "tono": T[e], "texto": t, "tonos": tonos(i)}
+    for i, n, g, e, d, _, t in V
+]
+O = list(T)
+L.sort(key=lambda v: O.index(v["estilo"]))
+json.dump(L, open("../../recursos/voces.json", "w"), ensure_ascii=False, indent=1)
+print(len(L), "voces")

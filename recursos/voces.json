@@ -1,0 +1,242 @@
+[
+ {
+  "id": "bruno",
+  "nombre": "Bruno",
+  "estilo": "Terror",
+  "detalle": "Grave y tenebroso",
+  "mujer": false,
+  "tono": "#c9a3f5",
+  "texto": "Eran las tres de la mañana... cuando escuché que alguien susurraba mi nombre. Lo peor es que yo... vivo completamente solo.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "ulises",
+  "nombre": "Ulises",
+  "estilo": "Terror",
+  "detalle": "Susurro inquietante",
+  "mujer": false,
+  "tono": "#c9a3f5",
+  "texto": "No hagas ruido. Hay algo detrás de la puerta, y lleva horas respirando. Si lo escuchas reír... no mires.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "noa",
+  "nombre": "Noa",
+  "estilo": "Terror",
+  "detalle": "Suave y escalofriante",
+  "mujer": true,
+  "tono": "#c9a3f5",
+  "texto": "La niña sonrió y me señaló la ventana. Me dijo: ella siempre te mira cuando duermes... Entonces, la luz se apagó.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "abril",
+  "nombre": "Abril",
+  "estilo": "Terror",
+  "detalle": "Asustada, muy real",
+  "mujer": true,
+  "tono": "#c9a3f5",
+  "texto": "Te juro que cerré la puerta con llave. ¡La cerré! Y cuando volteé... estaba abierta, y había huellas mojadas en el piso.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "damian",
+  "nombre": "Damián",
+  "estilo": "Historias",
+  "detalle": "Narrador de documental",
+  "mujer": false,
+  "tono": "#ffd479",
+  "texto": "Nadie lo sabía entonces, pero aquel hombre estaba a punto de cambiar la historia para siempre. Y todo empezó con un simple error.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "renata",
+  "nombre": "Renata",
+  "estilo": "Historias",
+  "detalle": "Narradora envolvente",
+  "mujer": true,
+  "tono": "#ffd479",
+  "texto": "Dicen que en ese pueblo el tiempo se detuvo. Y cuando por fin abrieron la vieja casa, encontraron la mesa servida para cinco.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "leo",
+  "nombre": "Leo",
+  "estilo": "TikTok",
+  "detalle": "Joven y con mucha energía",
+  "mujer": false,
+  "tono": "#ff9ecb",
+  "texto": "¡No vas a creer lo que hizo este tipo! Compró una isla por error, y lo que encontró ahí... ¡te va a volar la cabeza!",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "thiago",
+  "nombre": "Thiago",
+  "estilo": "TikTok",
+  "detalle": "Relajado y con humor",
+  "mujer": false,
+  "tono": "#ff9ecb",
+  "texto": "A ver, te cuento, porque esto está buenísimo. El tipo llega tarde, sin zapatos, ¡y encima pide un aumento! ¿Tú qué harías?",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "mia",
+  "nombre": "Mía",
+  "estilo": "TikTok",
+  "detalle": "Juvenil y muy alegre",
+  "mujer": true,
+  "tono": "#ff9ecb",
+  "texto": "¡Espera, espera, no te vayas! Porque lo que pasó después es una locura. Yo me quedé así, ¡con la boca abierta!",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "zoe",
+  "nombre": "Zoe",
+  "estilo": "TikTok",
+  "detalle": "Pícara, de chisme",
+  "mujer": true,
+  "tono": "#ff9ecb",
+  "texto": "Amiga, siéntate, porque este chisme está fuerte. Resulta que ella lo sabía todo... ¡y no dijo ni una sola palabra!",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "marco",
+  "nombre": "Marco",
+  "estilo": "Tutorial",
+  "detalle": "Claro y amable",
+  "mujer": false,
+  "tono": "#8fd3ff",
+  "texto": "Hola, hoy te voy a enseñar un truco que te va a ahorrar horas de trabajo. Es muy fácil, así que vamos paso a paso.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "sara",
+  "nombre": "Sara",
+  "estilo": "Tutorial",
+  "detalle": "Cercana y clara",
+  "mujer": true,
+  "tono": "#8fd3ff",
+  "texto": "¿Listo para empezar? Primero abre la aplicación y busca este botón. ¿Lo ves? Perfecto, ahora viene la mejor parte.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "gael",
+  "nombre": "Gael",
+  "estilo": "Emotivo",
+  "detalle": "Cálido y profundo",
+  "mujer": false,
+  "tono": "#ffb59e",
+  "texto": "Mi papá trabajó toda su vida para que yo pudiera estudiar. El día que me gradué, él ya no estaba... pero sé que me estaba mirando.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "emma",
+  "nombre": "Emma",
+  "estilo": "Emotivo",
+  "detalle": "Dulce y conmovedora",
+  "mujer": true,
+  "tono": "#ffb59e",
+  "texto": "Guardó esa carta durante cuarenta años. Nunca se atrevió a enviarla... hasta el día en que él volvió a tocar su puerta.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "victor",
+  "nombre": "Víctor",
+  "estilo": "Épico",
+  "detalle": "Potente, de tráiler",
+  "mujer": false,
+  "tono": "#a5e39a",
+  "texto": "En un mundo donde todos se rindieron, un solo hombre decidió luchar. Esta es la batalla que nadie se atrevió a contar.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "kira",
+  "nombre": "Kira",
+  "estilo": "Épico",
+  "detalle": "Firme e intensa",
+  "mujer": true,
+  "tono": "#a5e39a",
+  "texto": "Le dijeron que era imposible. Que ninguna mujer había llegado tan lejos. Ella no respondió... simplemente, avanzó.",
+  "tonos": {
+   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
+   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ }
+]

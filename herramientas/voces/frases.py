@@ -1,0 +1,18 @@
+D = {
+    "bruno": "Nadie ha vuelto a entrar en esa casa desde aquella noche. Pero a veces, si te acercas a la puerta... todavía se escuchan los pasos.",
+    "ulises": "Apaga la luz y no te muevas. Eso que está al fondo del pasillo... no es tu abrigo.",
+    "damian": "En 1908, algo explotó en el cielo de Siberia y arrasó ochenta millones de árboles. Hasta hoy, nadie ha encontrado el cráter.",
+    "leo": "¡Este hombre sobrevivió a siete rayos! Sí, siete. Y espera, porque lo que le pasó en su cumpleaños es todavía peor.",
+    "thiago": "O sea, el señor vendió la torre Eiffel. ¡Dos veces! Y lo mejor de todo es que los compradores ni siquiera lo denunciaron, de la vergüenza.",
+    "marco": "En este video vas a aprender a liberar espacio en tu teléfono sin borrar tus fotos. Te toma dos minutos, ¡empecemos!",
+    "gael": "El perro lo esperó en la estación todos los días, durante nueve años. Él nunca volvió... pero nunca dejó de esperarlo.",
+    "victor": "Trescientos hombres contra un imperio. Sin refuerzos. Sin salida. Y aun así, ninguno dio un paso atrás.",
+    "noa": "Mi hija me pidió que revisara debajo de su cama. Me agaché, y ahí estaba ella, temblando. Me dijo: mamá... hay alguien en mi cama.",
+    "abril": "Eran como las dos, y empezaron a tocar la ventana. ¡Pero yo vivo en un sexto piso! No sé qué era, de verdad, no sé qué era.",
+    "renata": "La carta llegó con cincuenta años de retraso. Dentro había una llave, una fecha y una sola frase: no confíes en tu hermano.",
+    "mia": "¡No puede ser, tienes que ver esto! Esta señora encontró un diamante en su jardín, ¡y pensaba que era un pedazo de vidrio!",
+    "zoe": "Y ahí estaba él, muy tranquilo, con la otra. ¿Y sabes qué hizo ella? Pidió la cuenta, sonrió... ¡y le dejó a él la factura!",
+    "sara": "Hoy te enseño tres atajos que casi nadie conoce. El primero lo vas a usar todos los días, así que toma nota.",
+    "emma": "Aprendió a leer a los ochenta años, solo por una razón: quería leer, por fin, las cartas que su esposo le había dejado.",
+    "kira": "La llamaron loca. La dejaron sola. Y cuando todo ardía, fue la única que se atrevió a cruzar el fuego.",
+}
