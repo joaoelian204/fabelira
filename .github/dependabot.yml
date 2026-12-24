@@ -1,0 +1,22 @@
+# Propone cambios cuando sale una versión nueva de una biblioteca. Pasan por las mismas revisiones que todo lo demás.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: monthly }
+    commit-message: { prefix: deps }
+    cooldown: { default-days: 7 }
+    ignore: [{ dependency-name: fontique }] # tiene que ser la misma versión que usa Slint: se sube a mano, con él
+    groups: { rust: { patterns: ["*"], update-types: [minor, patch] } }
+  - package-ecosystem: pip
+    directory: /motor
+    schedule: { interval: monthly }
+    commit-message: { prefix: deps }
+    cooldown: { default-days: 7 }
+    groups: { python: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    commit-message: { prefix: deps }
+    cooldown: { default-days: 7 }
+    groups: { automatizaciones: { patterns: ["*"] } }

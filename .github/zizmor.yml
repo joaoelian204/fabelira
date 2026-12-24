@@ -1,0 +1,4 @@
+# "$/..." es una forma nueva de escribir "./..." para lo mismo; aquí no cambia nada.
+rules:
+  self-repository:
+    disable: true

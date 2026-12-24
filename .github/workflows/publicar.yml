@@ -1,0 +1,71 @@
+# Con cada cambio en main: se revisa todo y, si el número de versión es nuevo, se publica solo.
+# A quienes ya usan Fabelira les aparece entonces el botón «Actualizar».
+name: Publicar
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  version:
+    name: ¿Hay versión nueva?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      numero: ${{ steps.mirar.outputs.numero }}
+      nueva: ${{ steps.mirar.outputs.nueva }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: mirar
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          numero=$(bash herramientas/version.sh)
+          nueva=true
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$numero" >/dev/null 2>&1; then nueva=false; fi
+          if [ "$nueva" = true ]; then bash herramientas/version.sh notas >/dev/null; fi
+          { echo "numero=$numero"; echo "nueva=$nueva"; } >>"$GITHUB_OUTPUT"
+          echo "Versión $numero · ¿por publicar?: $nueva" >>"$GITHUB_STEP_SUMMARY"
+
+  revision:
+    uses: ./.github/workflows/revision.yml
+
+  seguridad:
+    uses: ./.github/workflows/seguridad.yml
+    permissions:
+      contents: read
+      security-events: write
+
+  paquete:
+    needs: version
+    if: needs.version.outputs.nueva == 'true'
+    uses: ./.github/workflows/paquete.yml
+
+  publicar:
+    name: Publicar la versión
+    needs: [version, revision, seguridad, paquete] # si algo falla, no se publica
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # crear la versión
+      id-token: write # firmar de dónde salió el archivo
+      attestations: write
+    env:
+      VERSION: v${{ needs.version.outputs.numero }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: "Fabelira*", merge-multiple: true, path: dist }
+      - run: cd dist && ls && for f in Fabelira-x86_64.AppImage Fabelira-x86_64.exe; do sha256sum -c "$f.sha256"; done
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: "dist/Fabelira-x86_64.AppImage, dist/Fabelira-x86_64.exe" }
+      - name: Subir los archivos y, solo cuando estén todos, mostrar la versión
+        run: |
+          bash herramientas/version.sh notas >notas.md
+          gh release create "$VERSION" dist/* --draft --target "$GITHUB_SHA" --title "Fabelira $VERSION" --notes-file notas.md
+          gh release edit "$VERSION" --draft=false --latest

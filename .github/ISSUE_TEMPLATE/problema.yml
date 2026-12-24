@@ -1,0 +1,22 @@
+name: Algo no funciona
+description: Cuéntanos qué pasó para poder arreglarlo
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "**No pegues tu correo, contraseñas ni enlaces de tu Drive.** Esto es público." }
+  - type: textarea
+    id: que
+    attributes: { label: ¿Qué pasó y qué esperabas?, description: Si salió un aviso, copia su texto. }
+    validations: { required: true }
+  - type: textarea
+    id: pasos
+    attributes: { label: Pasos para repetirlo, placeholder: "1. Abro Fabelira\n2. Pulso…" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Versión de Fabelira, description: Sale abajo a la derecha en la pantalla de inicio., placeholder: "1.0.0" }
+    validations: { required: true }
+  - type: input
+    id: sistema
+    attributes: { label: Sistema y escritorio, placeholder: Windows 11 / Ubuntu 24.04 con GNOME }
+    validations: { required: true }

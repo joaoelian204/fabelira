@@ -1,0 +1,75 @@
+# ¿El código está bien? Formato, errores y todas las pruebas. Nada entra a main si esto falla.
+name: Revisión
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  rust:
+    name: Ventana (Rust)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { save-if: "${{ github.ref == 'refs/heads/main' }}" }
+      - run: cargo fmt --check
+      - run: cargo clippy --locked -- -D warnings
+      - run: cargo test --locked
+
+  python:
+    name: Motor (Python)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx ruff==0.17.8 check . && uvx ruff==0.17.8 format --check .
+      - run: uv venv --python 3.13 && uv pip install --require-hashes -r motor/requisitos.txt && uv pip install numpy num2words
+      - name: Pruebas, con Colab, Drive y GitHub simulados
+        run: .venv/bin/python -m unittest discover -s pruebas -v
+
+  windows:
+    name: Ventana y motor en Windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: rustup toolchain install stable --profile minimal --component clippy; rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { save-if: "${{ github.ref == 'refs/heads/main' }}" }
+      - run: uv venv --python 3.13; uv pip install --require-hashes -r motor/requisitos.txt; uv pip install numpy num2words
+      - run: .venv/Scripts/python -X utf8 -m unittest discover -s pruebas -v
+      - run: cargo clippy --locked -- -D warnings
+      - run: cargo test --locked
+
+  mensajes:
+    name: Mensajes de commit
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - run: bash herramientas/commits.sh "$DESDE..$HASTA"
+        env:
+          DESDE: ${{ github.event.pull_request.base.sha }}
+          HASTA: ${{ github.event.pull_request.head.sha }}
+
+  repositorio:
+    name: Automatizaciones y guiones
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx --from actionlint-py==1.7.12.25 actionlint
+      - run: uvx zizmor==1.33.1 --offline .github
+      - run: uvx --from shellcheck-py==0.12.0.1 shellcheck empaquetado/*.sh herramientas/*.sh motor/colab/*.sh .githooks/*
