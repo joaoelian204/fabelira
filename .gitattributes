@@ -1,0 +1,8 @@
+# Los guiones de Colab dejan de funcionar con finales de línea de Windows.
+* text=auto eol=lf
+*.png binary
+*.wav binary
+*.mp4 binary
+*.gif binary
+*.webp binary
+*.ico binary

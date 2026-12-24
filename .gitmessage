@@ -1,0 +1,13 @@
+# tipo(área): qué hace, en presente y sin punto final (máximo 72 letras)
+#   Ejemplo:  feat(voces): añade dos voces para tutoriales
+
+
+# ¿Por qué hace falta? ¿Qué cambia para quien usa Fabelira? (opcional)
+
+
+# ¿Cierra un issue? Escribe:  Cierra #12
+#
+# Tipos: feat función nueva · fix arreglo · docs documentos · test pruebas
+#        refactor orden interno · perf rapidez · style formato
+#        build paquete · ci automatizaciones · deps bibliotecas · chore otros
+# Áreas: ventana · ui · motor · colab · voces · paquete · actualizar
