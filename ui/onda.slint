@@ -1,0 +1,90 @@
+import { Tema } from "tema.slint";
+import { Icono } from "componentes.slint";
+
+// El avance dibujado como una onda de voz: se va encendiendo de izquierda a derecha.
+// Las barras cercanas a la punta se mueven un poco para que se note que sigue trabajando.
+export component Onda inherits Rectangle {
+    in property <float> avance;
+    in property <bool> viva;
+    in property <int> barras: 84;
+    property <int> latido;
+    property <length> paso: root.width / root.barras;
+
+    accessible-role: progress-indicator;
+    accessible-value: round(root.avance * 100);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+
+    Timer {
+        interval: 140ms;
+        running: root.viva;
+        triggered => { root.latido = mod(root.latido + 1, 3600); }
+    }
+    for i in root.barras: Rectangle {
+        property <float> sitio: (i + 0.5) / root.barras;
+        property <float> forma: 0.16 + 0.5 * abs(sin(i * 41deg)) * abs(cos(i * 9deg)) + 0.34 * abs(sin(i * 73deg + 20deg));
+        property <float> cerca: root.viva ? max(0, 1 - abs(sitio - root.avance) * 14) : 0;
+        x: i * root.paso + root.paso * 0.2;
+        width: root.paso * 0.6;
+        height: root.height * clamp(forma + cerca * 0.45 * sin(root.latido * 47deg + i * 60deg), 0.1, 1);
+        y: (root.height - self.height) / 2;
+        border-radius: self.width / 2;
+        background: sitio <= root.avance ? Tema.ambar.mix(Tema.coral, 1 - sitio) : Tema.encima;
+    }
+}
+
+component Etapa inherits VerticalLayout {
+    in property <image> icono;
+    in property <string> texto;
+    in property <int> lugar;
+    in property <int> actual;
+    property <bool> hecha: lugar < actual;
+    property <bool> ahora: lugar == actual;
+    spacing: 6px;
+    HorizontalLayout {
+        alignment: center;
+        Rectangle {
+            width: 34px;
+            height: 34px;
+            border-radius: 17px;
+            background: root.ahora ? Tema.voz : root.hecha ? #2b3a3c : Tema.alto;
+            Icono {
+                source: root.hecha ? @image-url("iconos/listo.svg") : root.icono;
+                color: root.ahora ? Tema.tinta : root.hecha ? Tema.verde : Tema.apagado;
+                width: 17px;
+                height: 17px;
+            }
+        }
+    }
+    Text {
+        text: root.texto;
+        horizontal-alignment: center;
+        color: root.ahora ? Tema.texto : root.hecha ? Tema.suave : Tema.apagado;
+        font-size: 12px;
+        font-weight: root.ahora ? 700 : 500;
+    }
+}
+component Union inherits VerticalLayout {
+    in property <bool> hecha;
+    padding-top: 16px;
+    horizontal-stretch: 1;
+    Rectangle {
+        height: 2px;
+        border-radius: 1px;
+        background: root.hecha ? Tema.verde.with-alpha(0.55) : Tema.encima;
+    }
+    Rectangle { }
+}
+
+export component Etapas inherits HorizontalLayout {
+    in property <int> actual;
+    Etapa { icono: @image-url("iconos/maquina.svg"); texto: "Máquina"; lugar: 0; actual: root.actual; width: 62px; }
+    Union { hecha: root.actual > 0; }
+    Etapa { icono: @image-url("iconos/piezas.svg"); texto: "Motor"; lugar: 1; actual: root.actual; width: 62px; }
+    Union { hecha: root.actual > 1; }
+    Etapa { icono: @image-url("iconos/voz.svg"); texto: "Voz"; lugar: 2; actual: root.actual; width: 62px; }
+    Union { hecha: root.actual > 2; }
+    Etapa { icono: @image-url("iconos/onda.svg"); texto: "Audios"; lugar: 3; actual: root.actual; width: 62px; }
+    Union { hecha: root.actual > 3; }
+    Etapa { icono: @image-url("iconos/nube.svg"); texto: "Drive"; lugar: 4; actual: root.actual; width: 62px; }
+}

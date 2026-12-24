@@ -1,0 +1,55 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Boton, Panel } from "componentes.slint";
+
+export struct Apartado {
+    titulo: string,
+    cuerpo: string,
+}
+
+// El texto sale de TERMINOS.md, el mismo que se lee en el repositorio.
+export component Terminos inherits Rectangle {
+    in property <[Apartado]> apartados;
+    callback cerrar();
+
+    background: #07080dcc;
+    init => { teclas.focus(); }
+    TouchArea { }
+    teclas := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.cerrar();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    Panel {
+        width: min(620px, parent.width - 48px);
+        height: min(620px, parent.height - 48px);
+        VerticalLayout {
+            padding: 26px;
+            spacing: 16px;
+            Text { text: "Términos y condiciones"; color: Tema.texto; font-size: 23px; font-weight: 800; }
+            vista := ScrollView {
+                content-width: self.visible-width;
+                content-height: textos.preferred-height;
+                textos := VerticalLayout {
+                    width: vista.visible-width;
+                    padding-right: 18px;
+                    spacing: 18px;
+                    alignment: start;
+                    for a in root.apartados: VerticalLayout {
+                        spacing: 5px;
+                        Text { text: a.titulo; color: Tema.ambar; font-size: 15px; font-weight: 700; wrap: word-wrap; }
+                        Text { text: a.cuerpo; color: Tema.texto; font-size: 14px; wrap: word-wrap; }
+                    }
+                }
+            }
+            HorizontalLayout {
+                alignment: end;
+                Boton { texto: "Entendido"; clase: 1; height: 42px; pulsado => { root.cerrar(); } }
+            }
+        }
+    }
+}

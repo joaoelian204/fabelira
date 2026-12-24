@@ -1,0 +1,86 @@
+import { Tema } from "tema.slint";
+import { Boton, Enlace } from "componentes.slint";
+import { Onda } from "onda.slint";
+
+// Pantalla de inicio: tapa todo hasta que haya una cuenta.
+export component Inicio inherits Rectangle {
+    // 0 mirando, 1 iniciar sesion, 3 falta activar Drive en esa cuenta
+    in property <int> sincro;
+    // 0 nada, 1 en el navegador, 2 comprobando la cuenta
+    in property <int> paso;
+    in property <string> correo;
+    in property <string> error;
+    in property <string> version;
+    in property <int> version-estado;
+    callback entrar();
+    callback abrir-pagina();
+    callback cancelar();
+    callback volver();
+    callback olvidar();
+    callback terminos();
+    callback activar-drive();
+    callback cambiar();
+    callback actualizar();
+
+    background: Tema.fondo;
+    TouchArea { }
+    Onda { y: parent.height - 150px; height: 190px; opacity: 0.22; barras: 64; avance: 1; }
+    Rectangle { y: parent.height - 170px; height: 170px; background: @linear-gradient(180deg, Tema.fondo, #10121a55); }
+    VerticalLayout {
+        width: min(440px, parent.width - 40px);
+        x: (parent.width - self.width) / 2;
+        y: -30px;
+        height: parent.height;
+        alignment: center;
+        spacing: 14px;
+        Image { source: @image-url("../recursos/fabelira.svg"); height: 112px; image-fit: contain; }
+        Text { text: "Fabelira"; color: Tema.texto; font-size: 42px; font-weight: 800; horizontal-alignment: center; }
+        Text {
+            text: "Escribe tu guion, elige una voz y recibe los audios listos para tus videos en tu Google Drive.";
+            color: Tema.suave;
+            font-size: 16px;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        Rectangle { height: 12px; }
+        if root.sincro == 0: Text { text: "Abriendo tu sesión…"; color: Tema.ambar; font-weight: 600; horizontal-alignment: center; }
+        if root.sincro == 1 && root.paso == 0: Boton { texto: "Iniciar sesión con Google"; clase: 1; letra: 16px; height: 52px; pulsado => { root.entrar(); } }
+        if root.sincro == 1 && root.paso == 0 && root.correo != "": Boton { texto: "Seguir con " + root.correo; height: 46px; pulsado => { root.volver(); } }
+        if root.sincro == 1 && root.paso == 0 && root.correo != "": Boton { texto: "Cerrar sesión en este equipo"; clase: 2; pulsado => { root.olvidar(); } }
+        if root.sincro == 1 && root.paso == 0 && root.correo == "": Text {
+            text: "Solo la primera vez. La sesión se guarda en la cartera de contraseñas de este equipo y no se envía a nadie más.";
+            color: Tema.suave;
+            font-size: 13px;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.sincro == 1 && root.paso >= 1: Text {
+            text: root.paso == 1 ? "Termina de entrar en tu navegador" : "Preparando tu cuenta…";
+            color: Tema.ambar;
+            font-size: 18px;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+        if root.sincro == 1 && root.paso == 1: Text { text: "Elige tu cuenta, marca todas las casillas y pulsa Continuar. Esta ventana entra sola."; color: Tema.suave; horizontal-alignment: center; wrap: word-wrap; }
+        if root.sincro == 1 && root.paso == 1: Boton { texto: "Abrir la página otra vez"; height: 44px; pulsado => { root.abrir-pagina(); } }
+        if root.sincro == 1 && root.paso == 1: Boton { texto: "Cancelar"; clase: 2; pulsado => { root.cancelar(); } }
+        if root.sincro == 3: Text { text: "Falta un paso en " + root.correo; color: Tema.ambar; font-size: 18px; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
+        if root.sincro == 3: Text {
+            text: "Google necesita que actives «Google Drive API» una sola vez. Es gratis. En la página pulsa Siguiente y Habilitar; esta ventana entra sola cuando esté.";
+            color: Tema.suave;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.sincro == 3: Boton { texto: "Abrir la página para activarlo"; clase: 1; height: 50px; pulsado => { root.activar-drive(); } }
+        if root.sincro == 3: Boton { texto: "Usar otra cuenta"; clase: 2; pulsado => { root.cambiar(); } }
+        if root.sincro != 0 && root.paso == 0: HorizontalLayout {
+            alignment: center;
+            spacing: 5px;
+            Text { text: root.sincro == 1 ? "Al iniciar sesión aceptas los" : "Consulta los"; color: Tema.suave; font-size: 13px; }
+            Enlace { texto: "Términos y condiciones"; pulsado => { root.terminos(); } }
+        }
+        if root.error != "": Text { text: root.error; color: Tema.rojo; horizontal-alignment: center; wrap: word-wrap; }
+    }
+    if root.version-estado != 0: Boton { x: parent.width - self.width - 18px; y: 18px; width: self.min-width; texto: root.version-estado == 3 ? "Reiniciar" : "Actualizar"; icono: @image-url("iconos/actualizar.svg"); pulsado => { root.actualizar(); } }
+    Text { x: parent.width - self.width - 18px; y: parent.height - self.height - 12px; text: "v" + root.version; color: Tema.suave; font-size: 12px; }
+}

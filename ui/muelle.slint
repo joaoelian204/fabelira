@@ -1,0 +1,154 @@
+import { Tema } from "tema.slint";
+import { Boton, Dato, Icono, Panel } from "componentes.slint";
+import { Etapas, Onda } from "onda.slint";
+
+// La parte de abajo: preparar, generar, seguir el avance y recoger el resultado.
+export component Muelle inherits Panel {
+    in property <int> estado;
+    in property <int> maquina;
+    in property <float> avance-maquina;
+    in property <string> nota-maquina;
+    in property <bool> puede;
+    in property <string> nota;
+    in property <string> nota-tiempo;
+    in property <string> nota-destino;
+    in property <int> etapa;
+    in property <float> avance;
+    in property <string> fase;
+    in property <string> detalle;
+    in property <string> llevas;
+    in property <string> faltan;
+    in property <string> enlace;
+    in property <string> aviso;
+    in-out property <bool> copiado;
+    callback encender();
+    callback apagar();
+    callback generar();
+    callback cancelar();
+    callback abrir-enlace();
+    callback otro();
+
+    height: estado == 1 ? 214px : 112px;
+    animate height { duration: 260ms; easing: ease-out; }
+    clip: true;
+    border-color: estado == 2 ? #2f5a4b : estado == 3 ? #6b3a3a : Tema.borde;
+    background: estado == 2 ? #17241f : estado == 3 ? #2a1c20 : Tema.panel;
+
+    // para copiar el enlace sin depender de ningun escritorio en concreto
+    portapapeles := TextInput { width: 0px; height: 0px; visible: false; text: root.enlace; read-only: true; }
+
+    if root.estado == 0: HorizontalLayout {
+        padding: 22px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 7px;
+            horizontal-stretch: 1;
+            Text { text: root.nota; color: root.puede ? Tema.texto : Tema.suave; font-size: 16px; font-weight: 700; overflow: elide; }
+            if root.maquina == 0 && root.puede: HorizontalLayout {
+                alignment: start;
+                spacing: 16px;
+                Dato { icono: @image-url("iconos/reloj.svg"); texto: root.nota-tiempo; }
+                Dato { icono: @image-url("iconos/carpeta.svg"); texto: root.nota-destino; }
+            }
+            if root.maquina != 0: Text { text: root.nota-maquina; color: root.maquina == 2 ? Tema.verde : Tema.suave; font-size: 13px; overflow: elide; }
+            if root.maquina == 1: Rectangle {
+                height: 5px;
+                border-radius: 2.5px;
+                background: Tema.encima;
+                Rectangle {
+                    x: 0;
+                    width: parent.width * clamp(root.avance-maquina, 0.02, 1);
+                    border-radius: 2.5px;
+                    background: Tema.voz;
+                    animate width { duration: 400ms; easing: ease-out; }
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 10px;
+                if root.maquina == 0: Boton { texto: "Dejar todo listo"; icono: @image-url("iconos/rayo.svg"); height: 50px; letra: 15px; pulsado => { root.encender(); } }
+                if root.maquina == 2: Boton { texto: "Apagar"; icono: @image-url("iconos/apagar.svg"); height: 50px; letra: 15px; pulsado => { root.apagar(); } }
+                Boton { texto: "Generar audios"; icono: @image-url("iconos/onda.svg"); clase: 1; letra: 16px; height: 50px; activo: root.puede; pulsado => { root.generar(); } }
+            }
+        }
+    }
+    if root.estado == 1: VerticalLayout {
+        padding: 18px;
+        padding-left: 22px;
+        padding-right: 22px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 18px;
+            height: 44px;
+            Text { text: round(root.avance * 100) + "%"; color: Tema.ambar; font-size: 34px; font-weight: 800; vertical-alignment: center; width: 84px; }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+                Text { text: root.fase; color: Tema.texto; font-size: 16px; font-weight: 700; overflow: elide; }
+                Text { text: root.detalle; color: Tema.suave; font-size: 13px; overflow: elide; }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Text { text: root.faltan; color: Tema.texto; font-size: 14px; font-weight: 700; horizontal-alignment: right; }
+                Text { text: "Llevas " + root.llevas; color: Tema.suave; font-size: 12px; horizontal-alignment: right; }
+            }
+            VerticalLayout { alignment: center; Boton { texto: "Cancelar"; pulsado => { root.cancelar(); } } }
+        }
+        Onda { height: 46px; avance: root.avance; viva: root.estado == 1; }
+        Etapas { actual: root.etapa; }
+    }
+    if root.estado >= 2: HorizontalLayout {
+        padding: 22px;
+        spacing: 16px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 48px;
+                height: 48px;
+                border-radius: 24px;
+                background: root.estado == 2 ? Tema.verde : Tema.rojo;
+                if root.estado == 2: Icono { source: @image-url("iconos/listo.svg"); color: #10241b; width: 26px; height: 26px; }
+                if root.estado == 3: Text { text: "!"; color: #2a1416; font-size: 26px; font-weight: 800; }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            horizontal-stretch: 1;
+            Text { text: root.fase; color: Tema.texto; font-size: 16px; font-weight: 700; overflow: elide; }
+            Text { text: root.detalle; color: Tema.suave; font-size: 13px; wrap: root.estado == 3 ? word-wrap : no-wrap; overflow: elide; }
+            if root.estado == 2: Text {
+                text: root.aviso != "" ? root.aviso : root.enlace;
+                color: Tema.ambar;
+                font-size: 12px;
+                overflow: elide;
+                TouchArea { mouse-cursor: pointer; clicked => { root.abrir-enlace(); } }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 8px;
+                if root.estado == 2: Boton { texto: "Otro guion"; clase: 2; height: 44px; pulsado => { root.otro(); } }
+                if root.estado == 2: Boton {
+                    texto: root.copiado ? "Copiado" : "Copiar enlace";
+                    icono: root.copiado ? @image-url("iconos/listo.svg") : @image-url("iconos/copiar.svg");
+                    height: 44px;
+                    pulsado => {
+                        portapapeles.select-all();
+                        portapapeles.copy();
+                        root.copiado = true;
+                    }
+                }
+                if root.estado == 2: Boton { texto: "Abrir carpeta"; icono: @image-url("iconos/carpeta.svg"); clase: 1; height: 44px; pulsado => { root.abrir-enlace(); } }
+                if root.estado == 3: Boton { texto: "Cerrar"; clase: 2; height: 44px; pulsado => { root.otro(); } }
+                if root.estado == 3: Boton { texto: "Intentar de nuevo"; clase: 1; height: 44px; activo: root.puede; pulsado => { root.generar(); } }
+            }
+        }
+    }
+}

@@ -1,0 +1,132 @@
+import { LineEdit, TextEdit } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Boton, Dato, Icono, Panel, Pastilla } from "componentes.slint";
+
+component Casilla inherits Rectangle {
+    in property <string> texto;
+    in-out property <bool> puesta;
+    in property <bool> activa: true;
+    callback cambio();
+    function alternar() {
+        if (root.activa) {
+            root.puesta = !root.puesta;
+            root.cambio();
+        }
+    }
+    width: fila.preferred-width;
+    accessible-role: checkbox;
+    accessible-label: texto;
+    accessible-checkable: true;
+    accessible-checked: puesta;
+    accessible-action-default => { root.alternar(); }
+    fila := HorizontalLayout {
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 20px;
+                height: 20px;
+                border-radius: 6px;
+                background: root.puesta ? Tema.voz : transparent;
+                border-width: root.puesta ? 0px : 2px;
+                border-color: Tema.apagado;
+                if root.puesta: Icono { source: @image-url("iconos/listo.svg"); color: Tema.tinta; width: 14px; height: 14px; }
+            }
+        }
+        Text { text: root.texto; color: Tema.suave; font-size: 13px; vertical-alignment: center; }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.alternar(); }
+    }
+}
+
+export component PanelGuion inherits Panel {
+    in-out property <string> nombre;
+    in-out property <string> guion;
+    in-out property <bool> completo;
+    in-out property <bool> emocion;
+    // 0 sin subtitulos, 1 normales, 2 cortos
+    in-out property <int> subtitulos;
+    in property <string> cuenta;
+    in property <bool> ocupado;
+    callback cambio();
+    callback abrir-txt();
+    callback vaciar();
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 8px;
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 38px;
+                border-radius: 10px;
+                background: Tema.alto;
+                clip: true;
+                LineEdit {
+                    x: -2px;
+                    y: -2px;
+                    width: parent.width + 4px;
+                    height: parent.height + 5px;
+                    text <=> root.nombre;
+                    font-size: 15px;
+                    placeholder-text: "Nombre del proyecto";
+                    enabled: !root.ocupado;
+                    edited => { root.cambio(); }
+                    accessible-label: "Nombre del proyecto";
+                }
+            }
+            Boton { texto: "Abrir TXT"; icono: @image-url("iconos/archivo.svg"); activo: !root.ocupado; pulsado => { root.abrir-txt(); } }
+            Boton { texto: "Vaciar"; icono: @image-url("iconos/borrar.svg"); activo: !root.ocupado && root.guion != ""; pulsado => { root.vaciar(); } }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            border-radius: 12px;
+            background: #12141d;
+            clip: true;
+            TextEdit {
+                x: 2px;
+                y: -2px;
+                width: parent.width + 2px;
+                height: parent.height + 4px;
+                text <=> root.guion;
+                wrap: word-wrap;
+                font-size: 16px;
+                read-only: root.ocupado;
+                placeholder-text: "Escribe o pega aquí tu guion.\n\nDeja una línea en blanco entre las partes: cada parte sale en un audio aparte.\n\nPara varias voces, escribe quién habla:\nMaría: ¿Quién está ahí?\nPedro (enojado): ¡Vete de aquí!";
+                edited => { root.cambio(); }
+                accessible-label: "Guion";
+            }
+        }
+        HorizontalLayout {
+            height: 24px;
+            spacing: 12px;
+            Dato {
+                horizontal-stretch: 1;
+                icono: @image-url("iconos/onda.svg");
+                texto: root.cuenta == "" ? "Sin texto todavía" : root.cuenta;
+                color: root.cuenta == "" ? Tema.apagado : Tema.ambar;
+            }
+            Casilla { texto: "Añadir un audio con todo junto"; puesta <=> root.completo; activa: !root.ocupado; cambio => { root.cambio(); } }
+        }
+        HorizontalLayout {
+            height: 30px;
+            spacing: 6px;
+            Casilla { texto: "Con emoción"; puesta <=> root.emocion; activa: !root.ocupado; cambio => { root.cambio(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Text { text: "Subtítulos"; color: Tema.suave; font-size: 13px; vertical-alignment: center; }
+            for t[i] in ["No", "Normales", "Cortos"]: Pastilla {
+                texto: t;
+                puesta: root.subtitulos == i;
+                pulsado => {
+                    if (!root.ocupado) {
+                        root.subtitulos = i;
+                        root.cambio();
+                    }
+                }
+            }
+        }
+    }
+}

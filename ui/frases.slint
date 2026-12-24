@@ -1,0 +1,108 @@
+import { LineEdit, ScrollView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Boton, Panel, Pastilla } from "componentes.slint";
+
+export struct FrasePuesta { parte: int, dice: string, quien: string, tono: string, dudosa: bool }
+
+component Fila inherits Rectangle {
+    in property <FrasePuesta> frase;
+    in property <bool> abierta;
+    in property <bool> sonando;
+    in property <bool> puede;
+    callback abrir;
+    callback oir;
+    callback repetir(string, string);
+    property <string> tono: frase.tono;
+    height: caja.preferred-height;
+    border-radius: 12px;
+    background: abierta ? #33262a : zona.has-hover ? Tema.encima : Tema.alto;
+    zona := TouchArea {
+        enabled: !root.abierta;
+        mouse-cursor: pointer;
+        clicked => { root.abrir(); }
+    }
+    caja := VerticalLayout {
+        padding: 10px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Boton { texto: root.sonando ? "Parar" : "Oír"; width: 66px; height: 34px; letra: 13px; pulsado => { root.oir(); } }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                horizontal-stretch: 1;
+                Text { text: frase.dice; color: Tema.texto; font-size: 14px; wrap: root.abierta ? word-wrap : no-wrap; overflow: elide; }
+                Text {
+                    text: "Audio " + frase.parte + (frase.quien == "" ? "" : " · " + frase.quien) + " · " + frase.tono + (frase.dudosa ? " · escúchala: puede haber dicho mal una palabra" : "");
+                    color: frase.dudosa ? Tema.ambar : Tema.suave;
+                    font-size: 12px;
+                    overflow: elide;
+                }
+            }
+            if !root.abierta: VerticalLayout {
+                alignment: center;
+                Boton { texto: "Cambiar"; height: 34px; letra: 13px; clase: 2; pulsado => { root.abrir(); } }
+            }
+        }
+        if root.abierta: VerticalLayout {
+            spacing: 10px;
+            texto := LineEdit { text: frase.dice; font-size: 14px; height: 36px; accessible-label: "Texto de la frase"; }
+            HorizontalLayout {
+                spacing: 6px;
+                for t in ["normal", "alegre", "triste", "enojado", "miedo"]: Pastilla { texto: t; puesta: root.tono == t; pulsado => { root.tono = t; } }
+                Rectangle { horizontal-stretch: 1; }
+                Boton { texto: "Repetir solo esta"; clase: 1; height: 34px; activo: root.puede; pulsado => { root.repetir(texto.text, root.tono); } }
+            }
+        }
+    }
+}
+
+// Escuchar cada frase del ultimo guion y volver a grabar solo la que no gusto.
+export component Frases inherits Rectangle {
+    in property <[FrasePuesta]> frases;
+    in property <string> de;
+    in property <string> sonando;
+    in property <bool> puede;
+    in-out property <int> abierta: -1;
+    callback oir(int);
+    callback repetir(int, string, string);
+    callback cerrar();
+    background: #07080dcc;
+    TouchArea { }
+    Panel {
+        width: min(760px, parent.width - 60px);
+        height: parent.height - 60px;
+        VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+            Text { text: "Frases de «" + root.de + "»"; color: Tema.texto; font-size: 21px; font-weight: 700; overflow: elide; }
+            Text {
+                text: "Escúchalas y repite solo la que no te guste. Los audios y los subtítulos de Drive se cambian solos; el resto queda igual.";
+                color: Tema.suave;
+                font-size: 13px;
+                wrap: word-wrap;
+            }
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    padding-right: 14px;
+                    for f[i] in root.frases: Fila {
+                        frase: f;
+                        abierta: root.abierta == i;
+                        sonando: root.sonando == "frase-" + i;
+                        puede: root.puede;
+                        abrir => { root.abierta = i; }
+                        oir => { root.oir(i); }
+                        repetir(texto, tono) => { root.repetir(i, texto, tono); }
+                    }
+                }
+            }
+            Boton { texto: "Cerrar"; height: 42px; pulsado => { root.cerrar(); } }
+        }
+    }
+}

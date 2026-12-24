@@ -1,0 +1,158 @@
+import { Tema } from "tema.slint";
+
+export component Icono inherits Image {
+    in property <color> color: Tema.texto;
+    colorize: color;
+    width: 18px;
+    height: 18px;
+}
+
+// clase: 0 normal, 1 principal, 2 sin fondo
+export component Boton inherits Rectangle {
+    in property <string> texto;
+    in property <image> icono;
+    in property <int> clase: 0;
+    in property <bool> activo: true;
+    in property <length> letra: 14px;
+    property <color> tinta: !activo ? Tema.apagado : clase == 1 ? Tema.tinta : Tema.texto;
+    callback pulsado;
+
+    height: 38px;
+    border-radius: 10px;
+    horizontal-stretch: 0;
+    min-width: fila.preferred-width;
+    background: !activo ? Tema.alto
+        : clase == 1 ? (zona.has-hover && !zona.pressed ? Tema.voz-clara : Tema.voz)
+        : zona.pressed ? Tema.alto : zona.has-hover ? Tema.encima : clase == 2 ? transparent : Tema.alto;
+    border-width: foco.has-focus ? 2px : 1px;
+    border-color: foco.has-focus ? Tema.texto : clase == 0 && activo ? #363c52 : transparent;
+
+    accessible-role: button;
+    accessible-label: texto;
+    accessible-enabled: activo;
+    accessible-action-default => {
+        if (root.activo) { root.pulsado(); }
+    }
+
+    foco := FocusScope {
+        enabled: root.activo;
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") {
+                root.pulsado();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    zona := TouchArea {
+        mouse-cursor: root.activo ? pointer : default;
+        clicked => {
+            if (root.activo) { root.pulsado(); }
+        }
+    }
+    fila := HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 8px;
+        alignment: center;
+        if root.icono.width > 0: VerticalLayout {
+            alignment: center;
+            Icono { source: root.icono; color: root.tinta; width: root.letra + 3px; height: self.width; }
+        }
+        Text {
+            text: root.texto;
+            color: root.tinta;
+            font-size: root.letra;
+            font-weight: root.clase == 1 ? 700 : 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component Pastilla inherits Rectangle {
+    in property <string> texto;
+    in property <bool> puesta;
+    callback pulsado;
+    height: 30px;
+    border-radius: 15px;
+    min-width: t.preferred-width + 24px;
+    background: puesta ? Tema.texto : zona.has-hover ? Tema.encima : Tema.alto;
+    accessible-role: button;
+    accessible-label: texto;
+    accessible-action-default => { root.pulsado(); }
+    t := Text {
+        text: root.texto;
+        color: root.puesta ? Tema.fondo : Tema.suave;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    zona := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pulsado(); }
+    }
+}
+
+// Texto subrayado que se puede pulsar
+export component Enlace inherits Rectangle {
+    in property <string> texto;
+    callback pulsado;
+    width: t.preferred-width;
+    height: t.preferred-height;
+    accessible-role: button;
+    accessible-label: texto;
+    accessible-action-default => { root.pulsado(); }
+    foco := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") {
+                root.pulsado();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    t := Text { text: root.texto; color: zona.has-hover || foco.has-focus ? Tema.texto : Tema.ambar; font-size: 13px; font-weight: 600; }
+    Rectangle { y: parent.height - 1px; height: foco.has-focus ? 2px : 1px; background: t.color; }
+    zona := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pulsado(); }
+    }
+}
+
+// Un dato corto con su icono: tiempo, destino, cantidad
+export component Dato inherits HorizontalLayout {
+    in property <image> icono;
+    in property <string> texto;
+    in property <color> color: Tema.suave;
+    spacing: 6px;
+    VerticalLayout {
+        alignment: center;
+        Icono { source: root.icono; color: root.color; width: 15px; height: 15px; }
+    }
+    Text { text: root.texto; color: root.color; font-size: 13px; vertical-alignment: center; overflow: elide; }
+}
+
+export component Panel inherits Rectangle {
+    background: Tema.panel;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Tema.borde;
+}
+
+export component Aviso inherits Rectangle {
+    in property <string> titulo;
+    in property <string> cuerpo;
+    background: #07080dcc;
+    TouchArea { }
+    Panel {
+        width: min(480px, parent.width - 40px);
+        height: c.preferred-height;
+        c := VerticalLayout {
+            padding: 28px;
+            spacing: 14px;
+            Text { text: root.titulo; color: Tema.texto; font-size: 21px; font-weight: 700; wrap: word-wrap; }
+            Text { text: root.cuerpo; color: Tema.suave; font-size: 14px; wrap: word-wrap; }
+            Rectangle { height: 4px; }
+            @children
+        }
+    }
+}

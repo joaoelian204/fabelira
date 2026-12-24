@@ -1,0 +1,284 @@
+import { Tema } from "tema.slint";
+import { Aviso, Boton } from "componentes.slint";
+import { PanelGuion } from "editor.slint";
+import { PanelVoces, Personaje, Voz } from "voces.slint";
+import { Muelle } from "muelle.slint";
+import { Inicio } from "inicio.slint";
+import { Apartado, Terminos } from "terminos.slint";
+import { FrasePuesta, Frases } from "frases.slint";
+export { Voz, Personaje, FrasePuesta }
+
+export component Ventana inherits Window {
+    title: "Fabelira";
+    icon: @image-url("../recursos/fabelira.svg");
+    preferred-width: 1120px;
+    preferred-height: 760px;
+    min-width: 900px;
+    min-height: 620px;
+    background: Tema.fondo;
+    default-font-family: "Manrope";
+    default-font-size: 14px;
+
+    in property <string> version;
+    // version nueva: 0 no hay, 1 disponible, 2 descargando, 3 instalada, 4 fallo
+    in property <int> version-estado: 0;
+    in property <string> version-nueva;
+    in property <int> version-megas;
+    in property <float> version-avance;
+    in property <string> version-detalle;
+    // guion
+    in-out property <string> nombre;
+    in-out property <string> guion;
+    in-out property <bool> completo: true;
+    in-out property <bool> emocion: true;
+    in-out property <int> subtitulos: 1;
+    in property <string> cuenta;
+    // voces
+    in property <[Voz]> voces;
+    in property <[string]> estilos;
+    in property <string> elegida;
+    in property <[Personaje]> personajes;
+    in property <string> activo;
+    in property <string> tipo;
+    // las frases del ultimo guion; repitiendo: cual se esta repitiendo, -1 ninguna
+    in property <[FrasePuesta]> frases;
+    in property <string> frases-de;
+    in-out property <int> repitiendo: -1;
+    in property <string> sonando;
+    in property <string> voz-puesta;
+    // cuenta: 0 mirando, 1 pantalla de inicio de sesion, 2 dentro, 3 falta activar Drive
+    in property <int> sincro: 0;
+    in property <int> paso: 0;
+    in property <string> correo;
+    in property <[Apartado]> terminos;
+    in property <string> error-conectar;
+    in property <bool> hay-raiz;
+    // maquina: 0 apagada, 1 encendiendo, 2 lista
+    in property <int> maquina: 0;
+    in property <float> avance-maquina;
+    in property <string> nota-maquina;
+    // trabajo: 0 nada, 1 trabajando, 2 listo, 3 fallo
+    in property <int> estado: 0;
+    in property <bool> puede;
+    in property <string> nota;
+    in property <string> nota-tiempo;
+    in property <string> nota-destino;
+    in property <int> etapa;
+    in property <float> avance;
+    in property <string> fase;
+    in property <string> detalle;
+    in property <string> llevas;
+    in property <string> faltan;
+    in property <string> enlace;
+    in property <string> aviso-listo;
+    in-out property <bool> copiado;
+    // pregunta encima de todo: 0 ninguna, 3 salir, 4 vaciar, 5 cerrar sesion, 6 terminos, 7 version nueva, 8 frases
+    in-out property <int> capa: 0;
+
+    callback cambio();
+    callback abrir-txt();
+    callback vaciar();
+    callback oir(string);
+    callback elegir-voz(string);
+    callback elegir-personaje(string);
+    callback cambiar-genero(string, bool);
+    callback oir-frase(int);
+    callback repetir(int, string, string);
+    callback encender();
+    callback apagar();
+    callback generar();
+    callback cancelar();
+    callback otro();
+    callback abrir-enlace();
+    callback abrir-raiz();
+    callback entrar();
+    callback entrar-abrir();
+    callback entrar-cancelar();
+    callback cambiar-cuenta();
+    callback volver-cuenta();
+    callback olvidar-cuenta();
+    callback activar-drive();
+    callback salir();
+    callback actualizar();
+    callback actualizar-cancelar();
+    callback novedades();
+    callback reiniciar();
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 16px;
+        HorizontalLayout {
+            spacing: 12px;
+            height: 42px;
+            Image { source: @image-url("../recursos/fabelira.svg"); width: 42px; height: 42px; }
+            Text { text: "Fabelira"; color: Tema.texto; font-size: 24px; font-weight: 800; vertical-alignment: center; horizontal-stretch: 1; }
+            if root.version-estado != 0: VerticalLayout {
+                alignment: center;
+                Boton { texto: root.version-estado == 3 ? "Reiniciar" : "Actualizar"; icono: @image-url("iconos/actualizar.svg"); activo: root.estado != 1; pulsado => { root.capa = 7; } }
+            }
+            if root.frases.length > 0: VerticalLayout {
+                alignment: center;
+                Boton { texto: "Repetir una frase"; icono: @image-url("iconos/onda.svg"); clase: 2; activo: root.estado != 1; pulsado => { root.repitiendo = -1; root.capa = 8; } }
+            }
+            if root.hay-raiz: VerticalLayout {
+                alignment: center;
+                Boton { texto: "Mis audios"; icono: @image-url("iconos/carpeta.svg"); clase: 2; pulsado => { root.abrir-raiz(); } }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 0;
+                Rectangle {
+                    height: 42px;
+                    width: cuenta-fila.preferred-width;
+                    border-radius: 21px;
+                    background: Tema.panel;
+                    border-width: 1px;
+                    border-color: Tema.borde;
+                    cuenta-fila := HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 5px;
+                        spacing: 9px;
+                        VerticalLayout { alignment: center; Rectangle { width: 9px; height: 9px; border-radius: 4.5px; background: Tema.verde; } }
+                        Text { text: root.correo == "" ? "Cuenta conectada" : root.correo; color: Tema.suave; font-size: 13px; vertical-alignment: center; }
+                        VerticalLayout {
+                            alignment: center;
+                            Boton { texto: "Cambiar"; width: 82px; height: 32px; border-radius: 16px; letra: 13px; activo: root.estado != 1 && root.maquina != 1; pulsado => { root.cambiar-cuenta(); } }
+                        }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 16px;
+            vertical-stretch: 1;
+            PanelGuion {
+                horizontal-stretch: 1;
+                nombre <=> root.nombre;
+                guion <=> root.guion;
+                completo <=> root.completo;
+                emocion <=> root.emocion;
+                subtitulos <=> root.subtitulos;
+                cuenta: root.cuenta;
+                ocupado: root.estado == 1;
+                cambio => { root.cambio(); }
+                abrir-txt => { root.abrir-txt(); }
+                vaciar => { root.capa = 4; }
+            }
+            PanelVoces {
+                width: 392px;
+                voces: root.voces;
+                estilos: root.estilos;
+                sonando: root.sonando;
+                voz-puesta: root.voz-puesta;
+                elegida: root.elegida;
+                personajes: root.personajes;
+                activo: root.activo;
+                tipo: root.tipo;
+                ocupado: root.estado == 1;
+                elegir(id) => { root.elegir-voz(id); }
+                elegir-personaje(p) => { root.elegir-personaje(p); }
+                cambiar-genero(p, mujer) => { root.cambiar-genero(p, mujer); }
+                oir(id) => { root.oir(id); }
+            }
+        }
+        Muelle {
+            estado: root.estado;
+            maquina: root.maquina;
+            avance-maquina: root.avance-maquina;
+            nota-maquina: root.nota-maquina;
+            puede: root.puede;
+            nota: root.nota;
+            nota-tiempo: root.nota-tiempo;
+            nota-destino: root.nota-destino;
+            etapa: root.etapa;
+            avance: root.avance;
+            fase: root.fase;
+            detalle: root.detalle;
+            llevas: root.llevas;
+            faltan: root.faltan;
+            enlace: root.enlace;
+            aviso: root.aviso-listo;
+            copiado <=> root.copiado;
+            encender => { root.encender(); }
+            apagar => { root.apagar(); }
+            generar => { root.generar(); }
+            cancelar => { root.cancelar(); }
+            abrir-enlace => { root.abrir-enlace(); }
+            otro => { root.otro(); }
+        }
+    }
+
+    if root.sincro != 2: Inicio {
+        sincro: root.sincro;
+        paso: root.paso;
+        correo: root.correo;
+        error: root.error-conectar;
+        version: root.version;
+        version-estado: root.version-estado;
+        actualizar => { root.capa = 7; }
+        entrar => { root.entrar(); }
+        abrir-pagina => { root.entrar-abrir(); }
+        cancelar => { root.entrar-cancelar(); }
+        volver => { root.volver-cuenta(); }
+        olvidar => { root.capa = 5; }
+        terminos => { root.capa = 6; }
+        activar-drive => { root.activar-drive(); }
+        cambiar => { root.cambiar-cuenta(); }
+    }
+    if root.capa == 3: Aviso {
+        titulo: "¿Cerrar y cancelar?";
+        cuerpo: "Todavía se están creando tus audios. Si cierras ahora, se cancelan. Puedes minimizar la ventana y seguir con otras cosas.";
+        Boton { texto: "Seguir creando"; clase: 1; height: 44px; pulsado => { root.capa = 0; } }
+        Boton { texto: "Cancelar y cerrar"; height: 44px; pulsado => { root.salir(); } }
+    }
+    if root.capa == 4: Aviso {
+        titulo: "¿Vaciar el guion?";
+        cuerpo: "Se borra el texto escrito aquí. Tus audios de Drive no se tocan.";
+        Boton { texto: "Vaciar"; clase: 1; height: 44px; pulsado => { root.capa = 0; root.vaciar(); } }
+        Boton { texto: "Volver"; height: 44px; pulsado => { root.capa = 0; } }
+    }
+    if root.capa == 7: Aviso {
+        titulo: root.version-estado == 3 ? "Fabelira " + root.version-nueva + " está lista"
+            : root.version-estado == 4 ? "No se pudo actualizar"
+            : root.version-estado == 2 ? "Actualizando a la versión " + root.version-nueva
+            : "Hay una versión nueva: " + root.version-nueva;
+        cuerpo: root.version-estado == 3 ? "Reinicia para empezar a usarla. Tu guion y tu sesión se conservan."
+            : root.version-estado == 1 ? "Tienes la " + root.version + ". Se descargarán " + root.version-megas + " MB y se comprobará el archivo antes de cambiarlo. Tu guion y tu sesión se conservan."
+            : root.version-detalle;
+        if root.version-estado == 2: Rectangle {
+            height: 8px;
+            border-radius: 4px;
+            background: Tema.encima;
+            Rectangle {
+                x: 0;
+                width: parent.width * clamp(root.version-avance, 0.02, 1);
+                border-radius: 4px;
+                background: Tema.voz;
+                animate width { duration: 200ms; easing: ease-out; }
+            }
+        }
+        if root.version-estado == 1: Boton { texto: "Actualizar ahora"; clase: 1; height: 44px; pulsado => { root.actualizar(); } }
+        if root.version-estado == 4: Boton { texto: "Intentar de nuevo"; clase: 1; height: 44px; pulsado => { root.actualizar(); } }
+        if root.version-estado == 3: Boton { texto: "Reiniciar ahora"; clase: 1; height: 44px; pulsado => { root.reiniciar(); } }
+        if root.version-estado == 1: Boton { texto: "Ver novedades"; height: 44px; pulsado => { root.novedades(); } }
+        if root.version-estado == 2: Boton { texto: "Cancelar"; height: 44px; pulsado => { root.actualizar-cancelar(); root.capa = 0; } }
+        if root.version-estado != 2: Boton { texto: "Más tarde"; clase: 2; height: 40px; pulsado => { root.capa = 0; } }
+    }
+    if root.capa == 8: Frases {
+        frases: root.frases;
+        de: root.frases-de;
+        sonando: root.sonando;
+        puede: root.sincro == 2 && root.estado != 1;
+        abierta: root.repitiendo;
+        oir(n) => { root.oir-frase(n); }
+        repetir(n, texto, tono) => { root.capa = 0; root.repetir(n, texto, tono); }
+        cerrar => { root.capa = 0; }
+    }
+    if root.capa == 6: Terminos { apartados: root.terminos; cerrar => { root.capa = 0; } }
+    if root.capa == 5: Aviso {
+        titulo: "¿Cerrar sesión en este equipo?";
+        cuerpo: "Se borran la sesión y los datos de " + root.correo + " guardados aquí. Tus audios de Drive no se tocan. Para volver tendrás que iniciar sesión otra vez.";
+        Boton { texto: "Cerrar sesión"; clase: 1; height: 44px; pulsado => { root.capa = 0; root.olvidar-cuenta(); } }
+        Boton { texto: "Volver"; height: 44px; pulsado => { root.capa = 0; } }
+    }
+}

@@ -1,0 +1,244 @@
+import { ScrollView } from "std-widgets.slint";
+import { Tema } from "tema.slint";
+import { Icono, Panel, Pastilla } from "componentes.slint";
+
+// genero: 0 no hace falta, 1 mujer, 2 hombre, 3 quiza mujer, 4 quiza hombre
+export struct Personaje { clave: string, nombre: string, voz: string, id: string, tono: color, genero: int }
+export struct Voz { id: string, nombre: string, detalle: string, estilo: string, mujer: bool, tono: color }
+
+component Tarjeta inherits Rectangle {
+    in property <Voz> voz;
+    in property <bool> elegida;
+    in property <bool> sonando;
+    callback elegir;
+    callback oir;
+    height: 72px;
+    border-radius: 12px;
+    background: elegida ? #33262a : zona.has-hover ? Tema.encima : Tema.alto;
+    border-width: elegida ? 2px : 0px;
+    border-color: Tema.coral;
+    zona := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.elegir(); }
+    }
+    Rectangle {
+        x: 14px;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        background: @linear-gradient(135deg, voz.tono.brighter(12%), voz.tono.darker(45%));
+        accessible-role: button;
+        accessible-label: (sonando ? "Parar " : "Escuchar ") + voz.nombre;
+        accessible-action-default => { root.oir(); }
+        Rectangle {
+            border-radius: 22px;
+            background: white;
+            opacity: p.has-hover ? 0.18 : 0;
+        }
+        if !sonando: Path {
+            x: 17px;
+            width: 13px;
+            height: 16px;
+            fill: #14161f;
+            viewbox-width: 13;
+            viewbox-height: 16;
+            commands: "M 1.500 0.5 L 12.500 7.200 Q 13.300 8 12.500 8.800 L 1.500 15.500 Q 0 16 0 14.500 L 0 1.500 Q 0 0 1.500 0.5 Z";
+        }
+        if sonando: Rectangle { width: 14px; height: 14px; border-radius: 3px; background: #14161f; }
+        p := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.oir(); }
+        }
+    }
+    VerticalLayout {
+        x: 70px;
+        width: parent.width - 70px - 104px;
+        alignment: center;
+        spacing: 2px;
+        Text { text: voz.nombre; color: Tema.texto; font-size: 15px; font-weight: 700; overflow: elide; }
+        Text { text: voz.detalle; color: Tema.suave; font-size: 12px; overflow: elide; }
+        Text { text: voz.estilo; color: voz.tono; font-size: 11px; font-weight: 600; overflow: elide; }
+    }
+    Rectangle {
+        x: parent.width - self.width - 14px;
+        width: 82px;
+        height: 32px;
+        border-radius: 16px;
+        background: elegida ? Tema.voz : b.has-hover ? #434a66 : #363c54;
+        accessible-role: button;
+        accessible-label: (elegida ? "En uso " : "Usar la voz ") + voz.nombre;
+        accessible-checked: elegida;
+        accessible-action-default => { root.elegir(); }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 5px;
+            if elegida: VerticalLayout {
+                alignment: center;
+                Icono { source: @image-url("iconos/listo.svg"); color: Tema.tinta; width: 14px; height: 14px; }
+            }
+            Text {
+                text: elegida ? "En uso" : "Usar";
+                color: elegida ? Tema.tinta : Tema.texto;
+                font-size: 13px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+        }
+        b := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.elegir(); }
+        }
+    }
+}
+
+// Un personaje del guion con la voz que le toca
+component Papel inherits Rectangle {
+    in property <Personaje> quien;
+    in property <bool> activo;
+    in property <bool> bloqueado;
+    callback elegir;
+    callback genero(bool);
+    height: 38px;
+    border-radius: 10px;
+    background: activo ? #33262a : zona.has-hover ? Tema.encima : Tema.alto;
+    border-width: activo ? 2px : 0px;
+    border-color: Tema.coral;
+    accessible-role: button;
+    accessible-label: "Elegir la voz de " + quien.nombre + ", ahora " + quien.voz;
+    accessible-action-default => { root.elegir(); }
+    zona := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.elegir(); }
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: quien.genero == 0 ? 14px : 6px;
+        spacing: 8px;
+        VerticalLayout { alignment: center; Rectangle { width: 10px; height: 10px; border-radius: 5px; background: quien.tono; } }
+        Text { text: quien.nombre; color: Tema.texto; font-size: 13px; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
+        Text { text: quien.voz; color: activo ? Tema.ambar : Tema.suave; font-size: 13px; font-weight: 600; vertical-alignment: center; }
+        if quien.genero != 0: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 78px;
+                height: 26px;
+                border-radius: 13px;
+                background: g.has-hover ? #434a66 : #363c54;
+                accessible-role: button;
+                accessible-label: quien.nombre + ": " + gt.text + ". Cambiar";
+                accessible-action-default => { root.genero(quien.genero == 2 || quien.genero == 4); }
+                gt := Text { text: quien.genero == 1 ? "Mujer" : quien.genero == 2 ? "Hombre" : quien.genero == 3 ? "¿Mujer?" : "¿Hombre?"; color: Tema.texto; font-size: 12px; font-weight: 600; }
+                g := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { if (!root.bloqueado) { root.genero(quien.genero == 2 || quien.genero == 4); } }
+                }
+            }
+        }
+    }
+}
+
+export component PanelVoces inherits Panel {
+    in property <[Voz]> voces;
+    in property <[string]> estilos;
+    in property <string> sonando;
+    in property <string> voz-puesta;
+    in property <string> elegida;
+    in property <[Personaje]> personajes;
+    in property <string> activo;
+    in property <string> tipo;
+    in property <bool> ocupado;
+    property <int> filtro: 0;
+    property <string> estilo;
+    callback elegir(string);
+    callback elegir-personaje(string);
+    callback cambiar-genero(string, bool);
+    callback oir(string);
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 10px;
+            Text { text: "Voces"; color: Tema.texto; font-size: 16px; font-weight: 700; vertical-alignment: center; }
+            Text {
+                text: root.tipo == "" ? "" : root.tipo == "Historias" ? "Para una historia" : root.tipo == "Emotivo" ? "Parece emotivo" : root.tipo == "TikTok" ? "Parece de humor" : root.tipo == "Tutorial" ? "Parece un tutorial" : root.tipo == "Épico" ? "Parece épico" : "Parece de terror";
+                color: Tema.suave;
+                font-size: 12px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            if root.personajes.length < 2: Text {
+                text: root.voz-puesta == "" ? "Elige una" : root.voz-puesta;
+                color: root.voz-puesta == "" ? Tema.suave : Tema.ambar;
+                font-size: 14px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+        }
+        if root.personajes.length > 1: ScrollView {
+            // hasta cuatro a la vista; si hay mas, se desplaza
+            height: min(root.personajes.length, 4) * 42px - 4px;
+            VerticalLayout {
+                alignment: start;
+                spacing: 4px;
+                padding-right: root.personajes.length > 4 ? 12px : 0px;
+                for p in root.personajes: Papel {
+                    quien: p;
+                    activo: root.activo == p.clave;
+                    bloqueado: root.ocupado;
+                    elegir => { root.elegir-personaje(p.clave); }
+                    genero(mujer) => { if (!root.ocupado) { root.cambiar-genero(p.clave, mujer); } }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            Pastilla { texto: "Todas"; puesta: root.filtro == 0; pulsado => { root.filtro = 0; } }
+            Pastilla { texto: "Mujer"; puesta: root.filtro == 1; pulsado => { root.filtro = 1; } }
+            Pastilla { texto: "Hombre"; puesta: root.filtro == 2; pulsado => { root.filtro = 2; } }
+        }
+        HorizontalLayout {
+            alignment: space-between;
+            for e in root.estilos: Rectangle {
+                height: 24px;
+                width: et.preferred-width + 6px;
+                accessible-role: button;
+                accessible-label: "Voces de " + e;
+                accessible-action-default => { root.estilo = root.estilo == e ? "" : e; }
+                et := Text {
+                    text: e;
+                    color: root.estilo == e ? Tema.ambar : ea.has-hover ? Tema.texto : Tema.suave;
+                    font-size: 13px;
+                    font-weight: 600;
+                }
+                Rectangle { y: parent.height - 2px; height: 2px; border-radius: 1px; background: root.estilo == e ? Tema.ambar : transparent; }
+                ea := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.estilo = root.estilo == e ? "" : e; }
+                }
+            }
+        }
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                padding-right: 12px;
+                for v in root.voces: Rectangle {
+                    property <bool> cabe: (root.filtro == 0 || (root.filtro == 1) == v.mujer) && (root.estilo == "" || root.estilo == v.estilo);
+                    height: cabe ? 80px : 0px;
+                    clip: true;
+                    if cabe: Tarjeta {
+                        y: 0;
+                        width: 100%;
+                        voz: v;
+                        elegida: root.elegida == v.id;
+                        sonando: root.sonando == v.id;
+                        elegir => { if (!root.ocupado) { root.elegir(v.id); } }
+                        oir => { root.oir(v.id); }
+                    }
+                }
+            }
+        }
+    }
+}
