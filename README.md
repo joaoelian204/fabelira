@@ -1,0 +1,158 @@
+<div align="center">
+
+<img src="recursos/fabelira.svg" width="112" alt="Logo de Fabelira">
+
+# Fabelira
+
+**Escribe un guion, dale una voz a cada personaje y recibe los audios en tu Google Drive.**
+
+Narraciones en español con emoción, para videos de TikTok, terror, historias y tutoriales.<br>
+Las voces se crean en Google Colab: tu computadora solo muestra la ventana.
+
+<a href="../../releases/latest/download/Fabelira-x86_64.exe"><img src="docs/botones/windows.svg" width="300" alt="Descargar para Windows"></a>
+&nbsp;
+<a href="../../releases/latest/download/Fabelira-x86_64.AppImage"><img src="docs/botones/linux.svg" width="300" alt="Descargar para Linux"></a>
+
+[![Revisado y publicado](../../actions/workflows/publicar.yml/badge.svg)](../../actions/workflows/publicar.yml)
+![Windows y Linux](https://img.shields.io/badge/Windows%20y%20Linux-64%20bits-ffc56b?style=flat-square)
+![Rust](https://img.shields.io/badge/Rust-Slint-ff7a5c?style=flat-square)
+![Licencia](https://img.shields.io/badge/licencia-MIT-63d9a6?style=flat-square)
+[![Made with Slint](https://img.shields.io/badge/Made%20with-Slint-2379f4?style=flat-square)](https://slint.dev)
+
+[Empezar](#empezar) · [Cómo funciona](#cómo-funciona) · [Privacidad](#privacidad) · [Desarrollo](#desarrollo)
+
+<img src="docs/capturas/demo.gif" width="820" alt="Fabelira creando tres audios a partir de un guion">
+
+<sub>Demostración con el motor simulado y acelerada. <a href="docs/capturas/demo.mp4">Verla en video con el sonido de una voz real</a>.</sub>
+
+</div>
+
+## Qué hace
+
+- **16 voces inventadas**, 8 de mujer y 8 de hombre, en seis estilos: terror, historias, TikTok, tutorial, emotivo y épico. Cada una con su muestra.
+- **Un audio por parte del guion**, más uno con todo junto si lo quieres. Las partes se separan con una línea en blanco.
+- **Dos tomas por frase, se queda la mejor.** Vuelve a escuchar cada toma y elige la que dice bien el texto, suena como la voz elegida y lleva buen ritmo.
+- **Una voz para cada personaje.** Escribe `María: ¿Quién está ahí?` y Fabelira reconoce a María, sabe que es mujer y le propone una voz distinta a las demás. Tú puedes cambiarla.
+- **Emoción que cambia con la historia.** Lee el guion entero y decide qué frases van alegres, tristes, enojadas o con miedo. También puedes marcarlo tú: `Pedro (enojado): ¡Vete!`
+- **Subtítulos sincronizados** en SRT, el formato que aceptan todos los editores de video. Normales, o cortos para videos verticales.
+- **Repite una sola frase** si no te gustó, con otro texto u otra emoción, sin volver a crear todo.
+- **Pausas naturales:** acorta los silencios largos y lee bien números, porcentajes y horas.
+- **Se guarda solo en tu Drive**, en `Fabelira/<nombre del proyecto>`, y te da el enlace.
+- **Se recupera sola** si se corta internet o Colab pierde la máquina, y siempre la apaga al terminar.
+
+| Elige la voz y genera | Sigue el avance |
+|:---:|:---:|
+| ![Pantalla principal](docs/capturas/principal.png) | ![Avance](docs/capturas/avance.png) |
+| **Recoge tus audios** | **Entra una sola vez** |
+| ![Resultado](docs/capturas/listo.png) | ![Inicio de sesión](docs/capturas/inicio.png) |
+
+## Empezar
+
+| Tu sistema | Descarga | Cómo se abre |
+|---|---|---|
+| **Windows** 10 u 11 | [`Fabelira-x86_64.exe`](../../releases/latest/download/Fabelira-x86_64.exe) | Doble clic y sigue el instalador. No pide permisos de administrador. |
+| **Linux** | [`Fabelira-x86_64.AppImage`](../../releases/latest/download/Fabelira-x86_64.AppImage) | Clic derecho → Propiedades → Permisos → *Es ejecutable*, y luego doble clic. Se añade solo al menú. |
+
+Las versiones anteriores y las huellas de cada archivo están en [Releases](../../releases).
+
+Después, inicia sesión con Google. No hay que instalar nada más.
+
+**Necesitas** un equipo de 64 bits y una cuenta de Google. En Linux, además, Ubuntu 20.04 o posterior (o equivalente) y un escritorio con cartera de contraseñas (KWallet o GNOME Keyring).
+
+> [!IMPORTANT]
+> **Windows mostrará «editor desconocido»** porque el instalador todavía no está firmado. Si lo descargaste desde esta página, pulsa **Más información → Ejecutar de todas formas**. En algunos Windows 11, el Control inteligente de aplicaciones puede bloquearlo.
+> El código es abierto, y cada archivo lleva una prueba de que GitHub lo creó a partir de él: [cómo comprobarlo](SECURITY.md).
+>
+> La versión para Windows es nueva: la instalación está probada, pero falta probar más la creación de audios. La herramienta de Google para Colab todavía no admite Windows de forma oficial. Si un cambio suyo rompiera algo, [cuéntalo aquí](../../issues/new/choose).
+
+> [!NOTE]
+> Funciona con el plan gratuito de Colab, pero Google no garantiza que siempre haya máquinas libres. Si no hay, Fabelira sigue intentándolo unos 5 minutos.
+> Drive necesita que la cuenta tenga un proyecto de Google Cloud con «Google Drive API» activada. Si no lo tiene, la aplicación abre la página para activarla, una sola vez y gratis.
+
+### Actualizar
+
+Cuando haya una versión nueva aparecerá el botón **Actualizar**. Descarga el archivo, comprueba que esté completo y solo entonces cambia el anterior. Tu guion y tu sesión se conservan.
+
+### Cuánto tarda
+
+Un guion de seis partes (minuto y medio de audio) tarda unos 4 minutos desde cero, casi todo en preparar la máquina. Con **Dejar todo listo** puedes prepararla mientras escribes; después, un texto corto sale en menos de un minuto.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    V["Ventana<br/>(Rust + Slint)"] -->|guion| P["Puente<br/>(Python)"]
+    P -->|enciende y dirige| C["Google Colab<br/>GPU T4"]
+    P -->|pide direcciones de subida| D[("Tu Google Drive")]
+    C -->|audios terminados| D
+    P -->|avance| V
+```
+
+En Colab, [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) crea las tomas y [faster-whisper](https://github.com/SYSTRAN/faster-whisper) las escucha para comprobar el texto y sacar los tiempos de los subtítulos, y [Qwen3](https://github.com/QwenLM/Qwen3) lee el guion para decidir la emoción. Hay más detalle en [docs/arquitectura.md](docs/arquitectura.md).
+
+## Privacidad
+
+- **Sin servidores propios, sin registro de uso y sin publicidad.** Tu guion solo va a tu propia cuenta de Google. Además, la aplicación pregunta a GitHub si hay una versión nueva, y la máquina de Colab baja los modelos de Hugging Face y PyPI.
+- **La sesión queda en la cartera de contraseñas de tu equipo.** Nunca se escribe en un archivo ni se manda a la máquina de Colab: esa solo recibe direcciones de subida de un solo uso.
+- **Solo ve en Drive lo que ella misma creó**, no el resto de tus archivos.
+- **En `~/.local/share/fabelira` (en Windows, `%LOCALAPPDATA%\Fabelira`) quedan** el borrador, las voces elegidas, las frases del último guion, el correo de la cuenta y los tiempos aprendidos.
+- **Todo está explicado sin letra pequeña** en los [términos y condiciones](TERMINOS.md), que también se leen en la pantalla de inicio.
+- **Cambiar → Cerrar sesión en este equipo** borra la sesión y los datos de la cuenta.
+
+Para quitar la aplicación, cierra antes la sesión. En Windows, desinstálala desde Configuración → Aplicaciones y borra la carpeta `%LOCALAPPDATA%\Fabelira`. En Linux, borra el AppImage y ejecuta:
+
+```bash
+rm -rf ~/.local/share/fabelira ~/.local/share/applications/fabelira.desktop ~/.local/share/icons/hicolor/*/apps/fabelira.*
+```
+
+## Desarrollo
+
+```bash
+uv venv --python 3.13 && uv pip install --require-hashes -r motor/requisitos.txt && uv pip install numpy num2words
+cargo run
+```
+
+Para trabajar en la interfaz **sin cuenta ni internet**, usa el motor simulado:
+
+```bash
+FABELIRA_PROGRAMA=herramientas/demo FABELIRA_DATOS=/tmp/fabelira-demo cargo run
+```
+
+Pruebas, y creación del paquete en `dist/`:
+
+```bash
+cargo test && .venv/bin/python -m unittest discover -s pruebas
+bash empaquetado/appimage.sh && bash empaquetado/probar.sh
+```
+
+### Publicar una versión
+
+`bash herramientas/version.sh 1.1.0` y subir el cambio. Cuando llega a `main`, GitHub lo revisa, crea el paquete, lo prueba y lo publica solo:
+
+```mermaid
+flowchart LR
+    C["Cambio en main"] --> R["Pruebas"] & S["Seguridad"] & V{"¿Número<br/>nuevo?"}
+    V -->|sí| P["Crear y probar<br/>el paquete"]
+    R & S & P --> L["Publicar"] --> A["Botón Actualizar"]
+```
+
+Los pasos completos están en [CONTRIBUTING.md](CONTRIBUTING.md). Si creas el paquete en tu equipo, indica de qué proyecto saldrán las actualizaciones: `FABELIRA_REPO=dueño/proyecto bash empaquetado/appimage.sh`.
+
+```text
+src/            ventana y lógica en Rust
+ui/             interfaz en Slint
+motor/          puente con Google (corre en tu equipo)
+motor/colab/    generador de voz (corre en Colab)
+recursos/       logo, voces de referencia y muestras
+herramientas/   motor simulado y creación de voces nuevas
+empaquetado/    AppImage e instalador de Windows
+pruebas/        fallos simulados de Colab, Drive y actualizaciones
+```
+
+## Uso responsable
+
+Las voces son sintéticas y no imitan a ninguna persona. Quien usa Fabelira responde por los textos y audios que crea. Lee los [términos y condiciones](TERMINOS.md) y las [condiciones de Colab](https://research.google.com/colaboratory/intl/es/faq.html).
+
+## Licencia
+
+[MIT](LICENSE). Los modelos y bibliotecas de terceros están en [CREDITOS.md](CREDITOS.md). Proyecto independiente, sin relación con Google.

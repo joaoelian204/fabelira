@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="72" viewBox="0 0 300 72" role="img" aria-label="Descargar para Windows">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#ffc56b"/><stop offset="1" stop-color="#ff7a5c"/></linearGradient></defs>
+  <rect width="300" height="72" rx="14" fill="url(#g)"/>
+  <g transform="translate(22 18) scale(1.5)" fill="#14161f"><path d="M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z"/></g>
+  <g fill="#14161f" font-family="'Segoe UI',Ubuntu,'Noto Sans',Helvetica,Arial,sans-serif">
+    <text x="74" y="33" font-size="18" font-weight="700">Descargar para Windows</text>
+    <text x="74" y="54" font-size="13">Windows 10 y 11 · .exe</text>
+  </g>
+</svg>
