@@ -1,0 +1,527 @@
+//! Quien habla en el guion, si es hombre o mujer, de que trata la historia y que voz le va a cada uno.
+//!
+//! Se escribe como un guion normal: `María: hola`, `Pedro (hombre, enojado): vete`, `Parte de María:` o `[María]`.
+//! Tambien se puede marcar solo el tono: `(triste) Ya no va a volver.`
+use crate::estado::FichaVoz;
+use std::collections::{HashMap, HashSet};
+
+pub const NARRADOR: &str = "narrador";
+
+/// Un trozo del guion dicho por una sola persona con un solo tono. Sin tono, lo decide el motor al leer la historia.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Frag {
+    pub quien: String,
+    pub tono: Option<&'static str>,
+    pub texto: String,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct Personaje {
+    pub clave: String,
+    pub nombre: String,
+    /// Lo que se sabe por el nombre o porque el guion lo dice. None: no se puede saber.
+    pub mujer: Option<bool>,
+    pub letras: usize,
+}
+#[derive(Debug, Default)]
+pub struct Guion {
+    /// Cada parte es un audio.
+    pub partes: Vec<Vec<Frag>>,
+    /// Por orden de aparicion; el narrador, si habla, va primero.
+    pub personajes: Vec<Personaje>,
+}
+impl Guion {
+    pub fn letras(&self) -> f64 {
+        self.partes.iter().flatten().map(|f| f.texto.chars().count()).sum::<usize>() as f64
+    }
+}
+
+/// Sin tildes ni mayusculas, para comparar.
+pub fn llano(s: &str) -> String {
+    s.to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'á' | 'à' | 'ä' | 'â' => 'a',
+            'é' | 'è' | 'ë' | 'ê' => 'e',
+            'í' | 'ì' | 'ï' | 'î' => 'i',
+            'ó' | 'ò' | 'ö' | 'ô' => 'o',
+            'ú' | 'ù' | 'ü' | 'û' => 'u',
+            c => c,
+        })
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+fn en(lista: &str, p: &str) -> bool {
+    lista.split_whitespace().any(|x| x == p)
+}
+
+const ELLAS: &str = "abigail ainhoa anahi araceli ariel arlet ashley astrid azul beatriz belen brigitte carmen caridad chloe
+    concepcion consuelo damaris denisse deysi dolores doris edith elizabeth emily ester esther estefany evelyn flor gladys
+    guadalupe heidi helen ingrid ines irene iris isabel itzel ivonne jacqueline janeth jazmin jennifer jenny jocelyn judith
+    karen katherine kelly kimberly leonor lesly liz lizbeth lourdes luz mabel maite maribel marisol maricruz marlene
+    mercedes merche michelle milagros miriam monserrat montserrat nancy nataly nayeli nelly nicole nieves noemi noe paz pilar
+    raquel rocio rosario ruth salome scarlett sharon shirley sol soledad sofi socorro susy trinidad vivian wendy ximena
+    yamileth yasmin zoe madre mujer mami mother abuelita voz-femenina actriz emperatriz";
+const ELLOS: &str = "luca joshua borja garcia noah sasha nikita elias isaias jeremias josias matias tobias zacarias lucas
+    nicolas tomas jonas andres papa padre hombre abuelo juez rey principe duque conde dios diablo demonio policia guardia
+    fiscal alcalde sacerdote cura chofer mago bandido capitan general coronel sargento mendoza batista bautista
+    adan adrian agustin alan alejandro alex alexis alfonso alvaro angel anibal anthony antonio ariel armando arturo axel
+    bastian benjamin bruno bryan carlos cesar christian cristian cristobal damian daniel dario david dennis diego edgar
+    eduardo edwin efrain emanuel emiliano emilio enrique erick ernesto esteban ezequiel fabian felipe felix fernando
+    francisco gabriel gael gerardo german gilberto gonzalo guillermo gustavo hector henry hernan hugo ian ignacio isaac
+    ismael israel ivan jaime javier jesus joaquin joel jhon john jonathan jorge jose josue juan julian julio kevin leo
+    leonardo leonel luis manuel marco marcos mariano mario martin mateo mauricio max maximiliano miguel moises nelson
+    octavio omar orlando oscar pablo patricio pedro rafael ramiro ramon raul ricardo roberto rodrigo rolando ruben
+    samuel santiago saul sebastian sergio simon thiago ulises valentin vicente victor walter william xavier yahir";
+const NADIE: &str = "nota notas ejemplo ejemplos titulo subtitulo paso pasos ingredientes atencion moraleja resultado
+    recuerda pregunta respuesta escena capitulo parte acto consejo truco tip importante conclusion resumen dato datos lugar
+    fecha hora precio ojo advertencia spoiler fin introduccion final materiales instrucciones objetivo problema solucion
+    primero segundo tercero ademas entonces pero luego despues ahora hoy ayer siguiente link enlace http https tema video
+    musica sonido efecto toma plano actualizacion pd posdata";
+
+fn tono(p: &str) -> Option<&'static str> {
+    let r = [
+        ("alegre", "alegre feliz contento contenta emocionado emocionada riendo riendose risa alegria divertido divertida chistoso chistosa entusiasmado entusiasmada ilusionado ilusionada sonriendo"),
+        ("triste", "triste tristeza llorando llora melancolico melancolica nostalgico nostalgica dolido dolida deprimido deprimida destrozado destrozada sollozando afligido afligida"),
+        ("enojado", "enojado enojada enojo furioso furiosa furia molesto molesta enfadado enfadada ira rabia gritando grita bravo brava"),
+        ("miedo", "miedo asustado asustada aterrado aterrada aterrorizado aterrorizada terror panico temblando nervioso nerviosa susurrando susurro angustiado angustiada tenso tensa suspenso"),
+        ("normal", "normal neutro neutra tranquilo tranquila calmado calmada calma serio seria sereno serena"),
+    ];
+    r.iter().find(|(_, l)| en(l, p)).map(|(t, _)| *t)
+}
+fn genero_escrito(p: &str) -> Option<bool> {
+    if en("mujer femenina femenino chica nina senora ella muchacha anciana", p) {
+        Some(true)
+    } else if en("hombre masculina masculino chico nino nińo senor el varon muchacho anciano", p) {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+/// Lo que se puede saber de un nombre o de un papel («mamá», «el doctor»).
+pub fn genero(nombre: &str) -> Option<bool> {
+    let l = llano(nombre).replace('ñ', "n");
+    let ps: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|x| !x.is_empty()).collect();
+    if let Some(p) = ps.first() {
+        match *p {
+            "la" | "una" | "dona" | "sra" | "srta" | "senora" | "senorita" | "narradora" => return Some(true),
+            "el" | "un" | "don" | "sr" | "senor" | "narrador" => return Some(false),
+            _ => {}
+        }
+    }
+    ps.iter().find_map(|p| {
+        if en(ELLOS, p) {
+            Some(false)
+        } else if en(ELLAS, p) || p.ends_with('a') {
+            Some(true)
+        } else if p.ends_with('o') {
+            Some(false)
+        } else {
+            None
+        }
+    })
+}
+fn conocido(nombre: &str) -> bool {
+    let l = llano(nombre).replace('ñ', "n");
+    l.split_whitespace().next().is_some_and(|p| {
+        en(ELLAS, p) || en(ELLOS, p) || en("dona don sr sra srta senorita dr dra tio nino abuelito profesor profesora maestro maestra narrador narradora mama papa hija hijo abuela tia tio nina nino senora senor doctora doctor maria ana laura lucia sofia valentina camila daniela gabriela andrea paula mariana fernanda carla claudia diana elena emma eva gloria julia juana karla lola luisa marta martha mia monica natalia olivia patricia renata rosa sandra sara silvia teresa valeria veronica victoria violeta alicia adriana alejandra amanda angela antonia barbara carolina catalina cecilia cristina isabella regina rebeca", p)
+    })
+}
+
+#[derive(Default, Clone)]
+struct Marca {
+    nombre: Option<String>,
+    mujer: Option<bool>,
+    tono: Option<&'static str>,
+}
+/// Lee «mujer, triste» o «voz de mujer». None si hay algo que no es una indicacion.
+fn indicaciones(s: &str) -> Option<Marca> {
+    let mut m = Marca::default();
+    let l = llano(s).replace('ñ', "n");
+    for p in l.split(|c: char| !c.is_alphanumeric()).filter(|x| !x.is_empty()) {
+        if let Some(t) = tono(p) {
+            m.tono = Some(t);
+        } else if let Some(g) = genero_escrito(p) {
+            m.mujer = Some(g);
+        } else if !en("voz de con tono y muy en off una un la", p) {
+            return None;
+        }
+    }
+    (m.mujer.is_some() || m.tono.is_some()).then_some(m)
+}
+
+/// Separa «Nombre (indicaciones)» si tiene forma de nombre.
+fn nombre_y_marcas(s: &str) -> Option<Marca> {
+    let mut s = s.trim().trim_matches(|c| c == '*' || c == '_' || c == '#' || c == '-').trim();
+    let l = llano(s);
+    for a in ["parte de ", "habla ", "voz de ", "dice ", "turno de "] {
+        if l.starts_with(a) {
+            s = s.char_indices().nth(a.chars().count()).map_or("", |(i, _)| &s[i..]);
+            break;
+        }
+    }
+    let (n, dentro) = match s.find(['(', '[']) {
+        Some(i) => (s[..i].trim(), Some(s[i + 1..].trim_end_matches([')', ']', ' ']))),
+        None => (s, None),
+    };
+    // «María, mujer» y «María - triste» tambien valen
+    let (n, resto) = match n.find([',', '-', '–', '—']) {
+        Some(i) => (n[..i].trim(), Some(n[i..].trim_matches([',', '-', '–', '—', ' ']))),
+        None => (n, None),
+    };
+    let mut m = Marca::default();
+    for x in [dentro, resto].into_iter().flatten().filter(|x| !x.is_empty()) {
+        let i = indicaciones(x)?;
+        m.mujer = i.mujer.or(m.mujer);
+        m.tono = i.tono.or(m.tono);
+    }
+    let palabras = n.split_whitespace().count();
+    let forma = (1..=4).contains(&palabras)
+        && n.chars().count() <= 32
+        && n.chars().next().is_some_and(char::is_uppercase)
+        && n.chars().all(|c| c.is_alphanumeric() || " .'’".contains(c))
+        && n.chars().any(char::is_alphabetic);
+    if !forma || llano(n).replace('ñ', "n").split_whitespace().any(|p| en(NADIE, p.trim_end_matches('.'))) {
+        return None;
+    }
+    m.nombre = Some(n.to_string());
+    Some(m)
+}
+
+/// Empieza la linea con alguien? Devuelve quien y lo que dice.
+fn cabecera(l: &str) -> Option<(Marca, &str)> {
+    let l = l.trim();
+    if let Some(r) = l.strip_prefix('[') {
+        let (d, resto) = r.split_once(']')?;
+        return Some((nombre_y_marcas(d)?, resto.trim().trim_start_matches(':').trim()));
+    }
+    if let Some((a, b)) = l.split_once(':') {
+        let hora = a.ends_with(|c: char| c.is_ascii_digit()) && b.starts_with(|c: char| c.is_ascii_digit());
+        if !hora && !b.starts_with("//") {
+            return nombre_y_marcas(a.trim()).map(|m| (m, b.trim().trim_start_matches(['*', '_']).trim_start()));
+        }
+    }
+    // «Parte de María», en su propia linea y sin dos puntos
+    llano(l).starts_with("parte de ").then(|| nombre_y_marcas(l)).flatten().map(|m| (m, ""))
+}
+
+/// Saca las marcas de tono que haya dentro del texto: «(triste) Adiós. (enojado) ¡Vete!»
+fn por_tonos(texto: &str, inicial: Option<&'static str>) -> Vec<(Option<&'static str>, String)> {
+    let (mut sal, mut t, mut b, mut r) = (Vec::new(), inicial, String::new(), texto);
+    while let Some(i) = r.find(['(', '[']) {
+        let cierre = if r[i..].starts_with('(') { ')' } else { ']' };
+        let Some(f) = r[i..].find(cierre) else { break };
+        match indicaciones(&r[i + 1..i + f]).filter(|m| m.tono.is_some()) {
+            Some(m) => {
+                b.push_str(&r[..i]);
+                sal.push((t, std::mem::take(&mut b)));
+                t = m.tono;
+            }
+            None => b.push_str(&r[..=i + f]),
+        }
+        r = &r[i + f + 1..];
+    }
+    b.push_str(r);
+    sal.push((t, b));
+    sal.retain(|(_, x)| x.chars().any(char::is_alphanumeric));
+    sal.into_iter().map(|(t, x)| (t, x.split_whitespace().collect::<Vec<_>>().join(" "))).collect()
+}
+
+pub fn leer(texto: &str) -> Guion {
+    let texto = texto.replace("\r\n", "\n").replace('\r', "\n");
+    let mut veces: HashMap<String, usize> = HashMap::new();
+    for (m, _) in texto.lines().filter_map(cabecera) {
+        *veces.entry(llano(m.nombre.as_deref().unwrap_or(""))).or_default() += 1;
+    }
+    let seguro = |m: &Marca, l: &str| {
+        let n = m.nombre.as_deref().unwrap_or("");
+        m.mujer.is_some()
+            || m.tono.is_some()
+            || l.trim().starts_with('[')
+            || llano(l).starts_with("parte de ")
+            || conocido(n)
+            || veces[&llano(n)] > 1
+    };
+    let alguien = texto.lines().any(|l| cabecera(l).is_some_and(|(m, _)| seguro(&m, l)));
+    // si ya se sabe que es un dialogo, un nombre raro que habla una sola vez tambien es alguien
+    let vale = |m: &Marca, l: &str| seguro(m, l) || alguien && m.nombre.as_deref().is_some_and(|n| n.split_whitespace().count() <= 2);
+
+    let mut g = Guion::default();
+    let mut nombres: HashMap<String, (String, Option<bool>)> = HashMap::new();
+    let mut bloque: Vec<Frag> = Vec::new();
+    let (mut quien, mut tono_de) = (NARRADOR.to_string(), None);
+    let mut esperando = false; // el nombre iba solo en su linea: lo que dice viene despues
+    let mut varias = false; // y sigue siendo suyo hasta la linea en blanco
+    let mut cortada = false; // la linea anterior no acabo la frase: esta es su continuacion
+    let unido = |b: &mut Vec<Frag>| {
+        let mut v: Vec<Frag> = Vec::new();
+        for f in b.drain(..) {
+            match v.last_mut() {
+                Some(u) if u.quien == f.quien && u.tono == f.tono => {
+                    u.texto.push(' ');
+                    u.texto.push_str(&f.texto);
+                }
+                _ => v.push(f),
+            }
+        }
+        v
+    };
+    let mut lineas = Vec::new(); // para el guion sin lineas en blanco, donde cada linea es una parte
+    for l in texto.lines() {
+        if l.trim().is_empty() {
+            if !bloque.is_empty() {
+                g.partes.push(unido(&mut bloque));
+            }
+            cortada = false;
+            if !esperando {
+                varias = false;
+                (quien, tono_de) = (NARRADOR.into(), None);
+            }
+            continue;
+        }
+        let mut dice = l.trim();
+        if let Some((m, resto)) = cabecera(l).filter(|(m, _)| vale(m, l)) {
+            let n = m.nombre.clone().unwrap_or_default();
+            let clave = llano(&n);
+            quien = if en("narrador narradora", &clave) || clave == "voz en off" { NARRADOR.into() } else { clave };
+            tono_de = m.tono;
+            let e = nombres.entry(quien.clone()).or_insert_with(|| (n.clone(), None));
+            e.1 = m.mujer.or(e.1).or_else(|| genero(&n));
+            dice = resto;
+            esperando = dice.is_empty();
+            varias = esperando; // el nombre iba solo: todo el bloque es suyo
+            if esperando {
+                continue;
+            }
+        } else if !varias && !cortada {
+            // una linea nueva sin nombre vuelve al narrador
+            (quien, tono_de) = (NARRADOR.into(), None);
+        }
+        cortada = !dice.trim_end_matches(['"', '\'', '»', '”', ')', '*', '_', ' ']).ends_with(['.', '!', '?', '…', ':', ';']);
+        esperando = false;
+        for (t, x) in por_tonos(dice, tono_de) {
+            let f = Frag { quien: quien.clone(), tono: t, texto: x };
+            lineas.push(vec![f.clone()]);
+            bloque.push(f);
+        }
+    }
+    if !bloque.is_empty() {
+        g.partes.push(unido(&mut bloque));
+    }
+    if g.partes.len() == 1 && !alguien {
+        g.partes = lineas;
+    }
+    let mut vistos = HashSet::new();
+    for f in g.partes.iter().flatten() {
+        if vistos.insert(f.quien.clone()) {
+            let (nombre, mujer) = nombres.get(&f.quien).cloned().unwrap_or(("Narrador".into(), None));
+            let nombre = if f.quien == NARRADOR { "Narrador".into() } else { bonito(&nombre) };
+            g.personajes.push(Personaje { clave: f.quien.clone(), nombre, mujer, letras: 0 });
+        }
+        if let Some(p) = g.personajes.iter_mut().find(|p| p.clave == f.quien) {
+            p.letras += f.texto.chars().count();
+        }
+    }
+    g.personajes.sort_by_key(|p| p.clave != NARRADOR); // conserva el orden de los demas
+    g
+}
+/// «MARÍA JOSÉ» se muestra «María José».
+fn bonito(n: &str) -> String {
+    if n.chars().any(char::is_lowercase) {
+        return n.into();
+    }
+    n.split_whitespace()
+        .map(|p| {
+            let mut c = p.chars();
+            c.next().map_or(String::new(), |x| x.to_string() + &c.as_str().to_lowercase())
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// De que trata el guion, con el mismo nombre que los estilos de las voces.
+pub fn estilo(texto: &str) -> &'static str {
+    // raices: «fantasma» cuenta fantasmas; «sangr», sangre y sangriento
+    const PISTAS: [(&str, &str); 5] = [
+        ("Terror", "terror miedo fantasma sangr muert cadaver demonio diablo espirit embruj maldi oscur sombra susurr grit asesin cementerio tumba escalofr aterr horror pesadill bruja poseid ouija sotano crujid criatura monstruo sobrenatural paranormal desaparec pasos"),
+        ("TikTok", "jaja chiste gracios risa chisme amig suegra borrach ridicul verguenza locura increible viral broma flip chistos payaso cunad meme obvio literal"),
+        ("Tutorial", "paso aprend ensen truco tutorial descarg instal configur aplicacion boton herramienta consejo facil programa archivo clic guia receta ingrediente minutos opcion pantalla"),
+        ("Emotivo", "llor lagrim abraz despedi extran amor corazon triste perdon funeral carta recuerd nostalg hospital enferm esperanza hij madre padre abuel promet solo sola murio"),
+        ("Épico", "batalla guerra guerrer ejercito imperio espada heroe destino gloria honor victoria venganza reino dragon trono legend conquist soldad luchar rendir"),
+    ];
+    let l = llano(texto).replace('ñ', "n");
+    let ps: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|x| x.len() > 2).collect();
+    if ps.is_empty() {
+        return "Historias";
+    }
+    let mut mejor = ("Historias", 0.0);
+    for (e, r) in PISTAS {
+        let raices: Vec<&str> = r.split_whitespace().collect();
+        let (mut n, mut distintas) = (0, HashSet::new());
+        for p in &ps {
+            if let Some(x) = raices.iter().find(|x| p.starts_with(**x)) {
+                n += 1;
+                distintas.insert(*x);
+            }
+        }
+        let nota = n as f64 / (ps.len() as f64).max(25.0);
+        // una palabra suelta no hace un guion de terror
+        if distintas.len() >= 2 && nota >= 0.025 && nota > mejor.1 {
+            mejor = (e, nota);
+        }
+    }
+    mejor.0
+}
+
+/// Una voz para cada personaje. Respeta las que se eligieron a mano y no repite mientras queden libres.
+pub fn repartir(
+    g: &Guion,
+    estilo: &str,
+    voces: &[FichaVoz],
+    a_mano: &HashMap<String, String>,
+    mujeres: &HashMap<String, bool>,
+) -> HashMap<String, String> {
+    let gustos: &[&str] = match estilo {
+        "Terror" => &["Terror", "Emotivo", "Historias", "Tutorial", "Épico", "TikTok"],
+        "TikTok" => &["TikTok", "Tutorial", "Historias", "Emotivo", "Épico", "Terror"],
+        "Tutorial" => &["Tutorial", "Historias", "TikTok", "Emotivo", "Épico", "Terror"],
+        "Emotivo" => &["Emotivo", "Historias", "Tutorial", "TikTok", "Épico", "Terror"],
+        "Épico" => &["Épico", "Historias", "Emotivo", "Tutorial", "TikTok", "Terror"],
+        _ => &["Historias", "Tutorial", "Emotivo", "TikTok", "Épico", "Terror"],
+    };
+    let mut r: HashMap<String, String> = g
+        .personajes
+        .iter()
+        .filter_map(|p| Some((p.clave.clone(), voces.iter().find(|v| Some(&v.id) == a_mano.get(&p.clave))?.id.clone())))
+        .collect();
+    let mut usadas: HashSet<String> = r.values().cloned().collect();
+    for p in &g.personajes {
+        if r.contains_key(&p.clave) {
+            continue;
+        }
+        let mujer = mujeres.get(&p.clave).copied().or(p.mujer);
+        let orden = |v: &&FichaVoz| {
+            (usadas.contains(&v.id), mujer.is_some_and(|m| m != v.mujer), gustos.iter().position(|e| *e == v.estilo).unwrap_or(9))
+        };
+        // si no se sabe quien es, lo del genero no cuenta; el genero pesa mas que no repetir
+        let elegida = voces.iter().min_by_key(|v| {
+            let (usada, otro, gusto) = orden(v);
+            (otro, usada, gusto)
+        });
+        if let Some(v) = elegida {
+            usadas.insert(v.id.clone());
+            r.insert(p.clave.clone(), v.id.clone());
+        }
+    }
+    r
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    fn textos(g: &Guion) -> Vec<Vec<(&str, Option<&str>, &str)>> {
+        g.partes.iter().map(|p| p.iter().map(|f| (f.quien.as_str(), f.tono, f.texto.as_str())).collect()).collect()
+    }
+    #[test]
+    fn sin_personajes_sigue_igual() {
+        let s =
+            |t: &str| leer(t).partes.iter().map(|p| p.iter().map(|f| f.texto.clone()).collect::<Vec<_>>().join("|")).collect::<Vec<_>>();
+        assert_eq!(s("Uno.\nsigue\n\n\n  \nDos.\r\n\r\nTres"), ["Uno. sigue", "Dos.", "Tres"]);
+        assert_eq!(s("a\nb\nc"), ["a", "b", "c"]);
+        assert!(s(" \n\n***\n\n—").is_empty());
+        assert_eq!(s("Hola\n\n---\n\nAdiós").len(), 2);
+        // dos puntos que no son nadie hablando
+        assert_eq!(
+            s("Lo peor de todo: nadie lo sabía\n\nNota: esto es real\n\nEran las 3:00 de la mañana"),
+            ["Lo peor de todo: nadie lo sabía", "Nota: esto es real", "Eran las 3:00 de la mañana"]
+        );
+        assert_eq!(leer("Ingredientes: sal\n\nIngredientes: pan").personajes.len(), 1);
+    }
+    #[test]
+    fn dialogo() {
+        let g = leer(
+            "Era de noche.\nMaría: ¿Quién está ahí?\nPEDRO (enojado): ¡Vete y no\nvuelvas!\nPedro cerró la puerta.\n\nNadie contestó.",
+        );
+        assert_eq!(
+            textos(&g),
+            [
+                vec![
+                    ("narrador", None, "Era de noche."),
+                    ("maria", None, "¿Quién está ahí?"),
+                    ("pedro", Some("enojado"), "¡Vete y no vuelvas!"),
+                    ("narrador", None, "Pedro cerró la puerta."),
+                ],
+                vec![("narrador", None, "Nadie contestó.")]
+            ]
+        );
+        let p: Vec<_> = g.personajes.iter().map(|p| (p.nombre.as_str(), p.mujer)).collect();
+        assert_eq!(p, [("Narrador", None), ("María", Some(true)), ("Pedro", Some(false))]);
+    }
+    #[test]
+    fn otras_formas_de_escribirlo() {
+        let g = leer(
+            "Parte de María:\n\nHola a todos.\n\n[Alex, mujer]\nSoy Alex.\nMucho gusto.\n\nParte de Kai (voz de mujer)\nHola.\n\n**Lucía:** ¿Qué tal?",
+        );
+        let p: Vec<_> = g.personajes.iter().map(|p| (p.nombre.as_str(), p.mujer)).collect();
+        assert_eq!(p, [("María", Some(true)), ("Alex", Some(true)), ("Kai", Some(true)), ("Lucía", Some(true))]);
+        assert_eq!(g.partes.len(), 4);
+        assert_eq!(g.partes[1], [Frag { quien: "alex".into(), tono: None, texto: "Soy Alex. Mucho gusto.".into() }]);
+        assert_eq!(g.partes[3][0].texto, "¿Qué tal?");
+    }
+    #[test]
+    fn quien_habla_una_sola_vez() {
+        let g = leer("Doña Rosa: ¡Qué alegría!\nKim: No grites.\nEl problema: no hay luz.\nLa niña: Tengo miedo.");
+        let p: Vec<_> = g.personajes.iter().map(|p| (p.nombre.as_str(), p.mujer)).collect();
+        assert_eq!(p, [("Narrador", None), ("Doña Rosa", Some(true)), ("Kim", None), ("La niña", Some(true))]);
+        assert_eq!(g.partes[0][1].texto, "No grites.");
+    }
+    #[test]
+    fn tonos_marcados() {
+        let g = leer("(triste) Ya no va a volver. (enojado) ¡Y es tu culpa! (o eso creo)");
+        assert_eq!(
+            textos(&g),
+            [[("narrador", Some("triste"), "Ya no va a volver.")], [("narrador", Some("enojado"), "¡Y es tu culpa! (o eso creo)")]]
+        );
+    }
+    #[test]
+    fn hombre_o_mujer() {
+        for n in ["María", "Ana", "Carmen", "Raquel", "La doctora", "Mamá", "Abuela", "Isabel", "Niña", "Doña Rosa", "Zoe"] {
+            assert_eq!(genero(n), Some(true), "{n}");
+        }
+        for n in ["Pedro", "Luca", "Papá", "El guardia", "José María", "Nicolás", "Don Luis", "Niño", "Señor García", "Elías"] {
+            assert_eq!(genero(n), Some(false), "{n}");
+        }
+        assert_eq!(genero("Kim"), None);
+    }
+    #[test]
+    fn de_que_trata() {
+        assert_eq!(
+            estilo("La puerta se cerró de golpe. Un susurro salió del sótano y la sombra se movió. Había sangre en el piso."),
+            "Terror"
+        );
+        assert_eq!(
+            estilo("Hoy vas a aprender un truco. Primer paso: descarga la aplicación y pulsa el botón de configuración."),
+            "Tutorial"
+        );
+        assert_eq!(estilo("En 1908 algo explotó en el cielo de Siberia y arrasó ochenta millones de árboles."), "Historias");
+        assert_eq!(estilo("Amiga, te cuento el chisme: mi suegra se cayó, jajaja, qué vergüenza"), "TikTok");
+    }
+    fn voces() -> Vec<FichaVoz> {
+        serde_json::from_slice(&std::fs::read("recursos/voces.json").unwrap()).unwrap()
+    }
+    #[test]
+    fn cinco_personajes_cinco_voces() {
+        let g = leer("Ana: hola\nRosa: hola\nPedro: hola\nLuis: hola\nCarmen: hola");
+        let v = voces();
+        let a_mano = HashMap::from([("rosa".to_string(), "mia".to_string())]);
+        let r = repartir(&g, "Terror", &v, &a_mano, &HashMap::new());
+        assert_eq!(r["rosa"], "mia");
+        assert_eq!(r.values().collect::<HashSet<_>>().len(), 5);
+        for p in &g.personajes {
+            assert_eq!(v.iter().find(|x| x.id == r[&p.clave]).unwrap().mujer, p.mujer.unwrap(), "{}", p.nombre);
+        }
+        assert_eq!(v.iter().find(|x| x.id == r["ana"]).unwrap().estilo, "Terror");
+    }
+}
