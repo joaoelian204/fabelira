@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Fabelira
+GenericName=Narrador de guiones
+Comment=Convierte guiones en audios con voz natural y los guarda en Google Drive
+Exec=fabelira
+Icon=fabelira
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=voz;audio;guion;narrador;tts;
+StartupWMClass=fabelira
