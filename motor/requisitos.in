@@ -1,0 +1,2 @@
+# Lo que necesita el puente en esta computadora (los modelos de voz se instalan solo en Colab)
+google-colab-cli==0.8.1
