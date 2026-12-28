@@ -173,7 +173,7 @@ private fun ColumnScope.Ajustes(m: Manos) {
         // mientras se crean, para eso está Cancelar, que pregunta antes
         if (Modelo.vista != Vista.Creando) EstadoMaquina(m)
         Tarjeta { LasOpciones() }
-        Idiomas("Idioma del guion", listOf("" to "Automático") + IDIOMAS, Modelo.idioma) { Modelo.idioma(it) }
+        Idiomas("Idioma del guion", listOf("" to "Automático") + IDIOMAS, Modelo.idioma, muestra = if (Modelo.idioma.isEmpty()) Modelo.guion.principal?.let { "${idiomaEscrito(it)} (detectado)" } else null) { Modelo.idioma(it) }
         Tarjeta {
             Row(Modifier.padding(vertical = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Icono(R.drawable.ic_subtitulos, Suave); Letra("Subtítulos", 16, fuerte = true) }
             Elegir(listOf("" to "No", "normales" to "Normales", "cortos" to "Cortos"), Modelo.subtitulos) { Modelo.subtitulos(it) }
@@ -370,13 +370,13 @@ private fun Eliminar(p: Proyecto, m: Manos) {
 
 /** Se ve el puesto; al tocarlo aparecen los demás ahí mismo. */
 @Composable
-private fun Idiomas(t: String, opciones: List<Pair<String, String>>, puesto: String, fondo: Color = Alto, elige: (String) -> Unit) {
+private fun Idiomas(t: String, opciones: List<Pair<String, String>>, puesto: String, fondo: Color = Alto, muestra: String? = null, elige: (String) -> Unit) {
     var abierta by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(fondo).animateContentSize(tween(160))) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClickLabel = if (abierta) "Cerrar" else "Cambiar", role = Role.Button) { abierta = !abierta }.padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Icono(R.drawable.ic_idioma, Suave, 20.dp)
             Letra(t, 15, Modifier.weight(1f), color = Suave)
-            Letra(opciones.first { it.first == puesto }.second, 16, fuerte = true, color = Ambar)
+            Letra(muestra ?: opciones.first { it.first == puesto }.second, 16, fuerte = true, color = Ambar)
             Icono(R.drawable.ic_abajo, Suave, 20.dp)
         }
         if (abierta) FlowRow(Modifier.padding(12.dp, 2.dp, 12.dp, 14.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {

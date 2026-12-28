@@ -26,7 +26,7 @@ data class Tanda(val partes: Int, val letras: Int)
 data class Raro(val de: Int, val a: Int, val idioma: String)
 data class Guion(
     val personajes: List<Personaje> = emptyList(), val partes: List<List<Frase>> = emptyList(), val tandas: List<Tanda> = emptyList(),
-    val idiomas: List<String> = emptyList(), val raros: List<Raro> = emptyList(),
+    val idiomas: List<String> = emptyList(), val raros: List<Raro> = emptyList(), val principal: String? = null,
 ) {
     /** Las que se hacen seguidas. Las demás esperan a que la persona siga: Google no presta una máquina gratis todo el día. */
     val ahora get() = tandas.take(SEGUIDAS)
@@ -291,7 +291,7 @@ object Modelo {
     }
 
     private suspend fun leer(previo: String = "") {
-        val pide = JSONObject().put("texto", texto).put("antes", previo).put("voces", JSONObject(elegidas)).toString()
+        val pide = JSONObject().put("texto", texto).put("antes", previo).put("voces", JSONObject(elegidas)).put("idioma", idioma).put("visto", mem.getString("idiomaVisto", "")).toString()
         val j = withContext(Dispatchers.Default) { JSONObject(Nucleo.leer(pide)) }
         guion = Guion(
             j.getJSONArray("personajes").objetos().map { Personaje(it.getString("clave"), it.getString("nombre"), it.getString("voz")) },
@@ -300,8 +300,13 @@ object Modelo {
             },
             j.getJSONArray("tandas").let { t -> List(t.length()) { Tanda(t.getJSONArray(it).getInt(0), t.getJSONArray(it).getInt(1)) } },
             j.getJSONArray("idiomas").let { t -> List(t.length()) { t.getString(it) } },
-            raros(j.getJSONArray("raros")),
+            raros(j.getJSONArray("raros")), j.siHay("principal"),
         )
+        // un guion en otro idioma suelta el que se eligió a mano: se habría quedado puesto por olvido
+        if (idioma.isNotEmpty()) {
+            if (j.getBoolean("suelta")) idioma("")
+            else if (guion.principal == idioma) idioma(idioma)
+        }
         // desde aquí cada personaje se queda con su voz, aunque el guion se corrija
         elegidas = elegidas + guion.personajes.associate { it.clave to it.voz }
         if (nombre.isEmpty()) nombre = j.getString("nombre")
@@ -314,7 +319,7 @@ object Modelo {
 
     fun idioma(id: String) {
         idioma = id
-        mem.edit { putString("idioma", id) }
+        mem.edit { putString("idioma", id).putString("idiomaVisto", guion.principal.orEmpty()) }
     }
 
     fun idiomaVoces(id: String) {

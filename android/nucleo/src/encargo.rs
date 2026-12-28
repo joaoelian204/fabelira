@@ -208,6 +208,19 @@ fn elegidas(j: &Value) -> HashMap<String, String> {
     j["voces"].as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.into()))).collect()
 }
 
+/// Los idiomas de un guion, del que mas se habla al que menos.
+fn todos<'a>(textos: impl Iterator<Item = &'a str>, base: &'static str) -> Vec<&'static str> {
+    let mut v: Vec<(&'static str, usize)> = vec![];
+    for (id, x) in textos.flat_map(|t| idioma::separar(t, base)) {
+        match v.iter_mut().find(|(c, _)| *c == id) {
+            Some(u) => u.1 += idioma::largo(&x),
+            None => v.push((id, idioma::largo(&x))),
+        }
+    }
+    v.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+    v.into_iter().map(|(c, _)| c).collect()
+}
+
 /// Lo que las voces no saben leer: dónde empieza y acaba, contado como lo cuenta Android, y en qué idioma está.
 pub fn raros(texto: &str) -> Vec<Value> {
     let en = |i: usize| texto[..i].encode_utf16().count();
@@ -227,7 +240,9 @@ pub fn leer(j: &Value) -> Value {
         "partes": g.partes.iter().map(|p| {
             p.iter().map(|f| json!({ "quien": cual(&f.quien), "tono": f.tono, "texto": f.texto })).collect::<Vec<_>>()
         }).collect::<Vec<_>>(),
-        "idiomas": idioma::todos(g.partes.iter().flatten().map(|f| f.texto.as_str()), idioma::principal(texto)),
+        "suelta": j["idioma"].as_str().is_some_and(|x| !x.is_empty() && idioma::olvidado(x, j["visto"].as_str().unwrap_or(""), texto)),
+        "principal": if g.partes.is_empty() { None } else { Some(idioma::principal(texto)) },
+        "idiomas": todos(g.partes.iter().flatten().map(|f| f.texto.as_str()), idioma::principal(texto)),
         "raros": raros(texto),
         "tandas": tandas(&g.partes.iter().map(|p| largo(p)).collect::<Vec<_>>()).iter().map(|(r, l)| json!([r.len(), l])).collect::<Vec<_>>(),
         "nombre": guion::titulo(g.partes.first().and_then(|p| p.first()).map_or("", |f| &f.texto)),
