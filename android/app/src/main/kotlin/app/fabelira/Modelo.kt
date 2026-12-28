@@ -22,10 +22,15 @@ data class Personaje(val clave: String, val nombre: String, val voz: String)
 data class Frase(val quien: Int, val tono: String?, val texto: String)
 /** Lo que la máquina hace de una vez. Un guion largo son varias tandas seguidas. */
 data class Tanda(val partes: Int, val letras: Int)
-data class Guion(val personajes: List<Personaje> = emptyList(), val partes: List<List<Frase>> = emptyList(), val tandas: List<Tanda> = emptyList()) {
+/** Un trozo que las voces no saben leer: dónde empieza y acaba en el texto, y en qué idioma está. */
+data class Raro(val de: Int, val a: Int, val idioma: String)
+data class Guion(
+    val personajes: List<Personaje> = emptyList(), val partes: List<List<Frase>> = emptyList(), val tandas: List<Tanda> = emptyList(),
+    val idiomas: List<String> = emptyList(), val raros: List<Raro> = emptyList(),
+) {
     /** Las que se hacen seguidas. Las demás esperan a que la persona siga: Google no presta una máquina gratis todo el día. */
     val ahora get() = tandas.take(SEGUIDAS)
-    val letras get() = partes.sumOf { p -> p.sumOf { it.texto.length } }
+    val letras get() = tandas.sumOf { it.letras }
 }
 
 /** Un audio ya guardado en Drive. `duda`: puede que haya dicho mal una palabra. */
@@ -60,7 +65,7 @@ class Proyecto(val id: String, val nombre: String, val cuando: Long, val audios:
     /** Con qué se dibuja: el audio completo o, si no hay, la primera parte. */
     val muestra = audios.firstOrNull { it.completo && it.onda != null } ?: audios.firstOrNull { it.onda != null }
 }
-data class FraseHecha(val n: Int, val parte: Int, val quien: String, val tono: String?, val texto: String)
+data class FraseHecha(val n: Int, val parte: Int, val quien: String, val tono: String?, val texto: String, val idioma: String = "es")
 
 sealed interface Maquina {
     data object Apagada : Maquina
@@ -132,6 +137,12 @@ object Modelo {
         private set
     var subtitulos by mutableStateOf("normales")
         private set
+    /** El idioma del guion elegido a mano. Vacío: lo reconoce la app. */
+    var idioma by mutableStateOf("")
+        private set
+    /** En cuál se oyen las muestras de las voces. */
+    var idiomaVoces by mutableStateOf("es")
+        private set
     var vioBienvenida = false
         private set
     var vioOpciones by mutableStateOf(false)
@@ -184,6 +195,8 @@ object Modelo {
         junto = mem.getBoolean("junto", false)
         preparar = mem.getBoolean("preparar", true)
         subtitulos = mem.getString("subtitulos", "normales")!!
+        idioma = mem.getString("idioma", "")!!
+        idiomaVoces = mem.getString("idiomaVoces", "es")!!
         vioBienvenida = mem.getBoolean("vioBienvenida", false)
         vioOpciones = mem.getBoolean("vioOpciones", false)
         vioVoces = mem.getBoolean("vioVoces", false)
@@ -286,10 +299,27 @@ object Modelo {
                 List(p.length()) { i -> p.getJSONArray(i).objetos().map { Frase(it.getInt("quien"), it.siHay("tono"), it.getString("texto")) } }
             },
             j.getJSONArray("tandas").let { t -> List(t.length()) { Tanda(t.getJSONArray(it).getInt(0), t.getJSONArray(it).getInt(1)) } },
+            j.getJSONArray("idiomas").let { t -> List(t.length()) { t.getString(it) } },
+            raros(j.getJSONArray("raros")),
         )
         // desde aquí cada personaje se queda con su voz, aunque el guion se corrija
         elegidas = elegidas + guion.personajes.associate { it.clave to it.voz }
         if (nombre.isEmpty()) nombre = j.getString("nombre")
+    }
+
+    private fun raros(t: JSONArray) = List(t.length()) { t.getJSONArray(it).let { r -> Raro(r.getInt(0), r.getInt(1), r.getString(2)) } }
+
+    /** Lo que las voces no saben leer, mientras se escribe. Si el idioma se eligió a mano, manda la persona. */
+    suspend fun raros(t: String): List<Raro> = if (idioma.isNotEmpty()) emptyList() else withContext(Dispatchers.Default) { raros(JSONArray(Nucleo.raros(JSONObject().put("texto", t).toString()))) }
+
+    fun idioma(id: String) {
+        idioma = id
+        mem.edit { putString("idioma", id) }
+    }
+
+    fun idiomaVoces(id: String) {
+        idiomaVoces = id
+        mem.edit { putString("idiomaVoces", id) }
     }
 
     /** Un guion nuevo, o el mismo ya editado. Dice si había algo que leer. */
@@ -373,14 +403,14 @@ object Modelo {
 
     /** Lo que se le pide al cerebro. Las voces van todas escritas: así salen las mismas que se ven en pantalla. */
     fun encargo(): String = JSONObject().put("texto", texto).put("nombre", nombre).put("emocion", emocion).put("junto", junto)
-        .put("subtitulos", subtitulos).put("voces", JSONObject(guion.personajes.associate { it.clave to it.voz })).toString()
+        .put("subtitulos", subtitulos).put("idioma", idioma).put("voces", JSONObject(guion.personajes.associate { it.clave to it.voz })).toString()
 
     /** Repetir una sola frase del último guion. */
     fun arreglo(f: FraseHecha, texto: String, tono: String): String? {
         val u = ultimo ?: return null
         val j = JSONObject(u.getJSONObject("encargo").toString())
         return j.put("carpeta", u.getJSONObject("carpeta"))
-            .put("repetir", JSONObject().put("n", f.n).put("parte", f.parte).put("texto", texto.ifBlank { f.texto }).put("tono", tono)).toString()
+            .put("repetir", JSONObject().put("n", f.n).put("parte", f.parte).put("texto", texto.ifBlank { f.texto }).put("tono", tono).put("idioma", f.idioma)).toString()
     }
 
     fun empezo(letras: Int, e: String = "") {
@@ -507,7 +537,7 @@ object Modelo {
         val hechas = if (!r.optBoolean("frases")) emptyList() else withContext(Dispatchers.IO) {
             runCatching {
                 val j = ZipFile(zip).use { z -> JSONObject(z.getInputStream(z.getEntry("frases.json")).bufferedReader().readText()) }
-                j.getJSONArray("frases").objetos().mapIndexed { n, f -> FraseHecha(n, f.getInt("parte"), f.getString("quien"), f.siHay("tono"), f.getString("dice")) }
+                j.getJSONArray("frases").objetos().mapIndexed { n, f -> FraseHecha(n, f.getInt("parte"), f.getString("quien"), f.siHay("tono"), f.getString("dice"), f.siHay("idioma") ?: "es") }
             }.getOrDefault(emptyList())
         }
         ultimo = r

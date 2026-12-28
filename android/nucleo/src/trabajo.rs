@@ -15,11 +15,12 @@ macro_rules! parte {
         ($n, include_bytes!(concat!("../../../motor/colab/", $n)) as &[u8])
     };
 }
-const PARTES: [(&str, &[u8]); 8] = [
+const PARTES: [(&str, &[u8]); 9] = [
     parte!("audio.py"),
     parte!("bajar.py"),
     parte!("director.py"),
     parte!("identidad.py"),
+    parte!("idiomas.py"),
     parte!("montaje.py"),
     parte!("subida.py"),
     parte!("subtitulos.py"),

@@ -31,6 +31,30 @@ class PantallasTest {
     /** Las corrutinas del modelo cambian de hilo: aquí se espera sin tener ocupado el de la pantalla. */
     private fun haz(que: suspend () -> Unit) { runBlocking(kotlinx.coroutines.Dispatchers.Main) { que() } }
 
+    @Test fun idiomas() {
+        c.getSharedPreferences("fabelira", 0).edit().clear().putString("correo", "ana@ejemplo.com").putBoolean("vioBienvenida", true).commit()
+        listOf("guion.txt", "ultimo.json", "proyectos.json", "largo.json").forEach { File(c.filesDir, it).delete() }
+        ActivityScenario.launch(Principal::class.java).use {
+            Thread.sleep(2500)
+            val polaco = "Wczoraj wieczorem wróciłem do starego domu i ktoś zostawił światło."
+            val t = "Narrador: La luz se apagó y Carla abrió la puerta.\nCarla (miedo): I will never forgive you for this!\nAndrés: $polaco"
+            haz { assertTrue(Modelo.poner(t, "prueba.txt")) }
+            assertEquals(listOf("es", "en"), Modelo.guion.idiomas)
+            val r = Modelo.guion.raros.single()
+            assertTrue(t.substring(r.de, r.a).endsWith(polaco))
+            foto("idiomas")
+            haz { Modelo.ir(Vista.Escribir) }
+            foto("en-rojo", 2500)
+            haz { Modelo.ir(Vista.Revisar); Modelo.hoja = Hoja.Voces(1) }
+            foto("voces-idioma", 4000)
+            haz { Modelo.idioma("it") }
+            assertTrue(JSONObject(Modelo.encargo()).getString("idioma") == "it")
+            haz { assertTrue(Modelo.raros(t).isEmpty()); Modelo.hoja = Hoja.Ajustes }
+            foto("ajustes-idioma")
+            haz { Modelo.idioma("") }
+        }
+    }
+
     @Test fun recorrido() {
         c.getSharedPreferences("fabelira", 0).edit().clear().commit()
         listOf("guion.txt", "ultimo.json", "proyectos.json", "largo.json").forEach { File(c.filesDir, it).delete() }

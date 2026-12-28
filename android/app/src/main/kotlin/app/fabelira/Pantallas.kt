@@ -1,18 +1,8 @@
 package app.fabelira
 
-import kotlin.math.roundToInt
-import kotlin.math.abs
-import kotlinx.coroutines.launch
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -20,12 +10,15 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +30,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -44,11 +38,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -56,13 +52,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 /** Lo que las pantallas le piden a la app. */
 interface Manos {
@@ -246,6 +248,9 @@ fun Escribir(m: Manos) = Column(Modifier.fillMaxSize().imePadding(), Arrangement
     val foco = remember { FocusRequester() }
     LaunchedEffect(Unit) { foco.requestFocus() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (t.text.isNotBlank()) Modelo.borrador(t.text.toString()) }
+    // se mira cuando la persona hace una pausa, no en cada letra
+    var raros by remember { mutableStateOf(emptyList<Raro>()) }
+    LaunchedEffect(Unit) { snapshotFlow { t.text.toString() }.collectLatest { delay(400); raros = Modelo.raros(it) } }
     Row(Modifier.heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
         Letra("Tu guion", 21, Modifier.weight(1f), fuerte = true)
         Boton("Listo", Modifier.width(104.dp), fuerte = true) { m.escrito(t.text.toString()) }
@@ -255,11 +260,28 @@ fun Escribir(m: Manos) = Column(Modifier.fillMaxSize().imePadding(), Arrangement
         Letra("Con varias, en cada línea: Nombre (emoción): lo que dice", 14)
         Letra("Una línea vacía empieza otra parte.", 13, color = Suave)
     }
+    if (raros.isNotEmpty()) NoSeLee(raros)
     BasicTextField(
         t, Modifier.weight(1f).fillMaxWidth().background(Hondo, RoundedCornerShape(26.dp)).padding(18.dp).focusRequester(foco).semantics { contentDescription = "Guion" },
         textStyle = letra(16), cursorBrush = SolidColor(Ambar), keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
+        outputTransformation = { for (r in raros) if (r.a <= length) addStyle(MARCA, r.de, r.a) },
         decorator = { dentro -> Box { if (t.text.isEmpty()) Letra("Narrador: La luz se apagó.\nCarla (miedo): ¿Quién está ahí?", 16, color = Suave); dentro() } },
     )
+}
+
+/** Así se ve lo que las voces no saben leer. */
+private val MARCA = SpanStyle(Rojo, background = Rojo.copy(alpha = .16f))
+
+@Composable
+private fun NoSeLee(l: List<Raro>, corrige: (() -> Unit)? = null) = Row(
+    Modifier.fillMaxWidth().background(Rojo.copy(alpha = .14f), RoundedCornerShape(18.dp)).padding(16.dp, 6.dp, 6.dp, 6.dp).heightIn(min = 48.dp).semantics { liveRegion = LiveRegionMode.Polite },
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f)) {
+        Letra("Las voces no saben leer ${juntos(l.map { it.idioma }.distinct())}", 15, fuerte = true, color = Rojo)
+        Letra("Lo marqué en rojo en tu guion.", 13, color = Suave)
+    }
+    if (corrige != null) Enlace("Corregir", toca = corrige)
 }
 
 @Composable
@@ -301,6 +323,8 @@ private fun TusVoces() {
             Letra(if (p.size == 1) "Tu voz" else if (p.size > 3) "Tus ${p.size} voces" else "Tus voces", 16, fuerte = true)
             Letra("Toca una para oírla o cambiarla", 13, color = Suave)
         }
+        val en = if (Modelo.idioma.isEmpty()) Modelo.guion.idiomas else listOf(Modelo.idioma)
+        if (en.size > 1 || en.firstOrNull() != "es") Letra("Hablarán en ${juntos(en.map(::idiomaEscrito))}", 13, Modifier.padding(horizontal = 4.dp), color = Ambar)
         if (p.size <= 3) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { p.forEachIndexed { i, x -> UnaVoz(i, x, late, Modifier.weight(1f)) } }
         else LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { itemsIndexed(p, key = { _, x -> x.clave }) { i, x -> UnaVoz(i, x, late, Modifier.width(132.dp)) } }
     }
@@ -354,6 +378,7 @@ private fun Lanzar(m: Manos) = Column(Modifier.padding(top = 2.dp), Arrangement.
 
 @Composable
 private fun Avisos(m: Manos) {
+    if (Modelo.idioma.isEmpty() && Modelo.guion.raros.isNotEmpty()) NoSeLee(Modelo.guion.raros) { Modelo.ir(Vista.Escribir) }
     if (Modelo.quitado.isNotEmpty()) Row(Modifier.fillMaxWidth().background(Alto, RoundedCornerShape(18.dp)).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Letra("Quité «${Modelo.quitado}» para que no se lea.", 14, Modifier.weight(1f))
         Enlace("Bien") { Modelo.quitado = "" }

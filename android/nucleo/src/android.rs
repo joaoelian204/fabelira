@@ -2,7 +2,7 @@
 
 use crate::red::{Fallo, Red, Res, Sitios};
 use crate::trabajo::Sesion;
-use crate::{colab, drive, encargo};
+use crate::{colab, drive, encargo, idioma};
 use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::{JByteArray, JClass, JString};
 use jni::EnvUnowned;
@@ -110,6 +110,14 @@ pub extern "system" fn Java_app_fabelira_Nucleo_leer<'l>(mut env: EnvUnowned<'l>
     texto!(env, |_: &mut jni::Env| -> jni::errors::Result<String> { Ok(encargo::leer(&entra(&j)).to_string()) })
 }
 
+/// Lo que las voces no saben leer, mientras se escribe.
+#[no_mangle]
+pub extern "system" fn Java_app_fabelira_Nucleo_raros<'l>(mut env: EnvUnowned<'l>, _c: JClass<'l>, j: JString<'l>) -> JString<'l> {
+    texto!(env, |_: &mut jni::Env| -> jni::errors::Result<String> {
+        Ok(serde_json::Value::from(encargo::raros(entra(&j)["texto"].as_str().unwrap_or(""))).to_string())
+    })
+}
+
 /// Deja la máquina lista antes de tener el guion terminado.
 #[no_mangle]
 pub extern "system" fn Java_app_fabelira_Nucleo_preparar<'l>(
@@ -130,7 +138,11 @@ pub extern "system" fn Java_app_fabelira_Nucleo_hacer<'l>(
 ) -> JString<'l> {
     texto!(env, |_: &mut jni::Env| -> jni::errors::Result<String> {
         let mut j = entra(&pide);
-        if !j["repetir"].is_object() {
+        if let Some(r) = j["repetir"].as_object_mut() {
+            // al corregirla pudo cambiar de idioma
+            let id = idioma::sola(r["texto"].as_str().unwrap_or(""), r.get("idioma").and_then(|x| x.as_str()).unwrap_or("es"));
+            r.insert("idioma".into(), id.into());
+        } else {
             let sigue = (j["carpeta"].take(), j["desde"].take());
             j = encargo::armar(&j);
             if j.is_object() && sigue.0.is_object() {

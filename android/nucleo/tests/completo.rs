@@ -543,13 +543,28 @@ fn del_guion_al_encargo() {
         (Some("a b"), Some("00 - Audio completo"), Some("cortos"))
     );
     assert_eq!(a["partes"][0]["archivo"], "01 - Era de noche");
-    assert_eq!(a["partes"][0]["frases"][1], json!({ "texto": "¡Hola!", "quien": "Carla", "voz": "zoe", "tono": "alegre" }));
+    assert_eq!(a["partes"][0]["frases"][1], json!({ "texto": "¡Hola!", "quien": "Carla", "voz": "zoe", "tono": "alegre", "idioma": "es" }));
     let refs = a["refs"].as_array().unwrap();
     assert!(refs.contains(&json!("zoe.wav")) && refs.contains(&json!("zoe-alegre.ogg")));
     for r in refs {
         assert!(std::path::Path::new("../../recursos/voces").join(r.as_str().unwrap()).is_file(), "{r}");
     }
     assert!(encargo::armar(&json!({ "texto": " \n" })).is_null());
+}
+
+#[test]
+fn cada_frase_va_en_su_idioma() {
+    let t = "Narrador: Era de noche y no había nadie. I will never forgive you for this!\nCarla: 😀 Wczoraj wieczorem wróciłem do starego domu i ktoś zostawił światło.";
+    let l = encargo::leer(&json!({ "texto": t }));
+    assert_eq!(l["idiomas"], json!(["es", "en"]));
+    let r = &l["raros"][0];
+    let u: Vec<u16> = t.encode_utf16().collect();
+    let trozo = String::from_utf16(&u[r[0].as_u64().unwrap() as usize..r[1].as_u64().unwrap() as usize]).unwrap();
+    assert!(trozo.ends_with("światło.") && !trozo.contains("Narrador") && r[2] == "polaco", "{trozo}");
+    let cuales =
+        |j: Value| encargo::armar(&j)["partes"][0]["frases"].as_array().unwrap().iter().map(|f| f["idioma"].clone()).collect::<Vec<_>>();
+    assert_eq!(cuales(json!({ "texto": t })), ["es", "en", "es"]);
+    assert_eq!(cuales(json!({ "texto": t, "idioma": "it" })), ["it", "it"]);
 }
 
 #[test]
