@@ -273,10 +273,11 @@ private fun Cancelar(m: Manos) {
 private fun ColumnScope.Nueva(m: Manos) {
     val n = Actualizar.nueva ?: return
     val va = Actualizar.va
-    Titulo("Fabelira ${n.version}")
+    Titulo("Hay una versión nueva: ${n.version}")
     Corre {
-        for (x in n.novedades) Letra(x, 16, color = Suave)
-        Letra("Tu cuenta y tus proyectos se quedan como están. Al terminar, la app se cierra: ábrela otra vez.", 16)
+        Letra("Tienes la ${BuildConfig.VERSION_NAME}.", 16, color = Suave)
+        for (x in n.novedades) Letra(x, 16)
+        Letra("Tu cuenta y tus proyectos se quedan como están. Al terminar, la app se cierra: ábrela otra vez.", 16, color = Suave)
         if (!LocalContext.current.packageManager.canRequestPackageInstalls()) Letra("Android te pedirá permiso solo esta vez: activa el interruptor y vuelve.", 16)
         if (Actualizar.fallo.isNotEmpty()) Letra(Actualizar.fallo, 15, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Rojo)
     }
