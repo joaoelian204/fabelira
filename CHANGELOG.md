@@ -6,7 +6,7 @@ Lo que cambia en cada versión, contado para quien usa Fabelira. Los números si
 
 - **Nuevo: voces distintas en cada historia.** Fabelira mira de qué trata el guion y cómo es cada personaje (la abuela, el rey, la niña) y elige voces que le vayan bien. Puedes cambiarlas cuando quieras.
 - **Mejora: cada personaje conserva su voz.** Corregir el guion, añadir a alguien o cambiar la voz de otro ya no mueve la suya.
-- **Mejora: la voz ya no parece de otra persona al cambiar de emoción.** Si una toma no suena al personaje, se repite sola.
+- **Mejora: la voz se mantiene más parecida al cambiar de emoción.** Si una toma no suena al personaje, se repite sola.
 - **Cambia: el aviso de versión nueva es el mismo en Linux, Windows y Android** y te cuenta ahí mismo qué trae.
 
 ## [1.4.0] - 2026-12-28
