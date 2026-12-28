@@ -166,6 +166,15 @@ def main():
             L.append({"nombre": nombre + ".srt", "id": d["id"], "md5": d["md5Checksum"]})
         return L
 
+    def timbre(J, voz):
+        """Solo quien habla, sin copiar como lo dice. Se parece algo menos, pero no arrastra el español:
+        imitando la grabacion entera, algunas voces balbucean en chino."""
+        referencia(J, voz, None)
+        k = J["voces"][voz]["ref"] + " timbre"
+        if k not in refs:
+            refs[k] = M.create_voice_clone_prompt(ref_audio=B + "/" + J["voces"][voz]["ref"], x_vector_only_mode=True)[0]
+        return refs[k]
+
     def referencia(J, voz, tono):
         """La grabacion que imita: la de la emocion pedida o, si esa voz no la tiene, la de siempre.
         De la emocion toma como se dice; quien lo dice sale siempre de la grabacion normal, para que no parezca otra persona."""
@@ -192,7 +201,7 @@ def main():
             T = {}
             for vez in range(3):
                 pide = [f for f in falta for _ in range(tomas)]
-                R = [referencia(J, f["voz"], f["tono"]) for f in pide]
+                R = [timbre(J, f["voz"]) if vez and f["idioma"] != "es" else referencia(J, f["voz"], f["tono"]) for f in pide]
                 ws, sr = crear([f["texto"] for f in pide], [f["idioma"] for f in pide], R, sem + 101 * vez + a, 0.9 if vez < 2 else 0.7)
                 for f, w in zip(pide, ws):
                     mide = largo(f["texto"], f["idioma"])
