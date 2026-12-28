@@ -50,7 +50,6 @@ def montar(F, sr):
     return w, [[p, x + a / sr, y + a / sr, q] for p, x, y, q in P]
 
 
-
 def onda(w, P, sr, n=64):
     """El dibujo del audio: en cada barra, lo fuerte que suena (dos cifras en hexadecimal) y quién habla (su lugar en `quienes`)."""
     e = np.array([np.sqrt((x**2).mean()) if len(x) else 0 for x in np.array_split(w, n)])
