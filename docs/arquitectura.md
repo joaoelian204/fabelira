@@ -47,4 +47,4 @@ Un fallo que no depende del usuario se reintenta hasta tres veces con una máqui
 
 ## Añadir una voz
 
-En `herramientas/voces/`: se describe la voz en `disenar.py`, se crea en Colab con Qwen3-TTS VoiceDesign, `muestras.py` graba su muestra y `armar.py` actualiza `recursos/voces.json`. `emociones.py` graba esa misma voz alegre, triste, enojada y con miedo. Usa solo voces inventadas o con permiso de su dueño.
+En `herramientas/voces/`: se describe la voz en `disenar.py`, se crea en Colab con Qwen3-TTS VoiceDesign, `muestras.py` graba su muestra en cada idioma con el mismo motor de las aplicaciones y `armar.py` actualiza `recursos/voces.json`. `emociones.py` graba esa misma voz alegre, triste, enojada y con miedo. `rehacer.py` rehace una voz para que suene más a persona, también con sus emociones; la versión final se elige a oído. Usa solo voces inventadas o con permiso de su dueño.

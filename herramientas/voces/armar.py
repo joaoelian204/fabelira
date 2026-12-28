@@ -4,10 +4,11 @@ import json
 import os
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-from disenar import V  # noqa: E402
+from disenar import REHECHAS, V  # noqa: E402
 
 # lo que dice cada grabacion con emocion (emociones.py), solo de las que existen
 TONOS = json.load(open("tonos.json"))
+REHECHAS_TONOS = json.load(open("tonos-rehechas.json"))
 # como es cada voz, con las palabras de RASGOS en src/reparto.rs: sirve para darsela al personaje que se le parece
 R = {
     "bruno": "mayor fuerte misterioso",
@@ -16,6 +17,7 @@ R = {
     "abril": "joven suave",
     "damian": "fuerte amable",
     "renata": "mayor misterioso",
+    "emily": "amable extranjera",
     "leo": "joven alegre",
     "thiago": "joven alegre",
     "mia": "joven alegre",
@@ -31,7 +33,7 @@ T = {"Terror": "#c9a3f5", "Historias": "#ffd479", "Redes": "#ff9ecb", "Enseñar"
 
 
 def tonos(i):
-    return {k: x for k, x in TONOS.items() if os.path.exists(f"../../recursos/voces/{i}-{k}.ogg")}
+    return {k: x for k, x in (REHECHAS_TONOS if i in REHECHAS else TONOS).items() if os.path.exists(f"../../recursos/voces/{i}-{k}.ogg")}
 
 
 L = [

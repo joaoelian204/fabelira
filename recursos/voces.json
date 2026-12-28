@@ -7,11 +7,11 @@
   "mujer": false,
   "rasgos": "mayor fuerte misterioso",
   "tono": "#c9a3f5",
-  "texto": "Eran las tres de la mañana... cuando escuché que alguien susurraba mi nombre. Lo peor es que yo... vivo completamente solo.",
+  "texto": "Yo vivo solo. Por eso, cuando escuché que alguien caminaba en la cocina... no me moví. Me quedé ahí, en la oscuridad, contando los pasos.",
   "tonos": {
-   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
-   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
-   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "alegre": "¡Ay, no lo puedo creer! ¡Lo logramos, de verdad lo logramos! Ja, ja... ven acá, dame un abrazo, que esto hay que celebrarlo.",
+   "triste": "Ah... ya no va a volver. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a entrar por esa puerta.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escuchar ni una palabra más! ¡Vete de mi casa!",
    "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
   }
  },
@@ -71,11 +71,27 @@
   "mujer": false,
   "rasgos": "fuerte amable",
   "tono": "#ffd479",
-  "texto": "Nadie lo sabía entonces, pero aquel hombre estaba a punto de cambiar la historia para siempre. Y todo empezó con un simple error.",
+  "texto": "Lo curioso es que nadie le creyó. El hombre pasó años diciendo que ahí abajo había una ciudad, y se rieron de él... hasta que alguien empezó a cavar.",
   "tonos": {
-   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
-   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
-   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "alegre": "¡Ay, no lo puedo creer! ¡Lo logramos, de verdad lo logramos! Ja, ja... ven acá, dame un abrazo, que esto hay que celebrarlo.",
+   "triste": "Ah... ya no va a volver. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a entrar por esa puerta.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escuchar ni una palabra más! ¡Vete de mi casa!",
+   "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
+  }
+ },
+ {
+  "id": "emily",
+  "nombre": "Emily",
+  "estilo": "Historias",
+  "detalle": "Cálida, con acento gringo",
+  "mujer": true,
+  "rasgos": "amable extranjera",
+  "tono": "#ffd479",
+  "texto": "Yo llegué aquí hace tres años sin conocer a nadie, y mi español era terrible. Pero la señora de la tienda me ayudó... y ahora somos muy buenas amigas.",
+  "tonos": {
+   "alegre": "¡Ay, no lo puedo creer! ¡Lo logramos, de verdad lo logramos! Ja, ja... ven acá, dame un abrazo, que esto hay que celebrarlo.",
+   "triste": "Ah... ya no va a volver. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a entrar por esa puerta.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escuchar ni una palabra más! ¡Vete de mi casa!",
    "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
   }
  },
@@ -87,11 +103,11 @@
   "mujer": true,
   "rasgos": "mayor misterioso",
   "tono": "#ffd479",
-  "texto": "Dicen que en ese pueblo el tiempo se detuvo. Y cuando por fin abrieron la vieja casa, encontraron la mesa servida para cinco.",
+  "texto": "Mira, yo llegué a ese pueblo sin conocer a nadie. Y la primera noche, cuando ya me iba a dormir... alguien había dejado una luz encendida en la casa de enfrente.",
   "tonos": {
-   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
-   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
-   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "alegre": "¡Ay, no lo puedo creer! ¡Lo logramos, de verdad lo logramos! Ja, ja... ven acá, dame un abrazo, que esto hay que celebrarlo.",
+   "triste": "Ah... ya no va a volver. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a entrar por esa puerta.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escuchar ni una palabra más! ¡Vete de mi casa!",
    "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
   }
  },
@@ -151,11 +167,11 @@
   "mujer": true,
   "rasgos": "joven alegre misterioso",
   "tono": "#ff9ecb",
-  "texto": "Amiga, siéntate, porque este chisme está fuerte. Resulta que ella lo sabía todo... ¡y no dijo ni una sola palabra!",
+  "texto": "Siéntate, porque esto está buenísimo. ¿Te acuerdas de que ella decía que no lo conocía? Bueno... adivina quién salió en la foto de la boda.",
   "tonos": {
-   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
-   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
-   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "alegre": "¡Ay, no lo puedo creer! ¡Lo logramos, de verdad lo logramos! Ja, ja... ven acá, dame un abrazo, que esto hay que celebrarlo.",
+   "triste": "Ah... ya no va a volver. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a entrar por esa puerta.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escuchar ni una palabra más! ¡Vete de mi casa!",
    "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
   }
  },
@@ -167,11 +183,11 @@
   "mujer": false,
   "rasgos": "amable alegre",
   "tono": "#8fd3ff",
-  "texto": "Hola, hoy te voy a enseñar un truco que te va a ahorrar horas de trabajo. Es muy fácil, así que vamos paso a paso.",
+  "texto": "Mira, esto parece complicado, pero no lo es. Primero abres esta parte, así, despacio. ¿Viste? Ya casi está, ahora solo falta un paso.",
   "tonos": {
-   "alegre": "¡No lo puedo creer, lo logramos! ¡Ja, ja, ja! Es el mejor día de mi vida, de verdad. ¡Ven, dame un abrazo, tenemos que celebrarlo!",
-   "triste": "Ya no va a volver... y yo no pude despedirme. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a llegar.",
-   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escucharte más! ¡Vete! ¡Vete ahora mismo de mi casa!",
+   "alegre": "¡Ay, no lo puedo creer! ¡Lo logramos, de verdad lo logramos! Ja, ja... ven acá, dame un abrazo, que esto hay que celebrarlo.",
+   "triste": "Ah... ya no va a volver. Todavía guardo su taza en la mesa, como si mañana... como si mañana fuera a entrar por esa puerta.",
+   "enojado": "¡Ya basta! ¡Me mentiste en la cara todo este tiempo! ¡No quiero escuchar ni una palabra más! ¡Vete de mi casa!",
    "miedo": "No, no, no... hay alguien ahí afuera. Escucha... está subiendo las escaleras. Por favor... por favor, no hagas ruido."
   }
  },
