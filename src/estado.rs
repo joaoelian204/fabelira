@@ -17,6 +17,9 @@ pub struct FichaVoz {
     pub detalle: String,
     pub estilo: String,
     pub mujer: bool,
+    /// Como es: «mayor fuerte». Ayuda a darle un personaje que se le parezca.
+    #[serde(default)]
+    pub rasgos: String,
     pub tono: String,
     /// Lo que dice el audio de referencia: ayuda al motor a copiar la voz.
     #[serde(default)]

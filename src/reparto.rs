@@ -375,26 +375,114 @@ pub fn estilo(texto: &str) -> &'static str {
     mejor.0
 }
 
-/// Una voz para cada personaje. Respeta las que se eligieron a mano y no repite mientras queden libres.
+/// Como es alguien segun lo que se escribe de el. Son los mismos rasgos que llevan las voces en `voces.json`.
+const RASGOS: [(&str, &str); 7] = [
+    ("mayor", "abuel ancian viej veteran"),
+    ("joven", "nina nino joven jovencit hija hijo estudiant adolescent muchach"),
+    ("fuerte", "rey reina general capitan jefe jefa coronel guerrer soldad demoni diablo monstru gigant policia guardia villan furios"),
+    ("misterioso", "bruj fantasm espirit sombra desconocid vampir asesin siniestr misterios"),
+    ("amable", "doctor profesor maestr enfermer madre padre mama papa amable carinos bondados"),
+    ("alegre", "amig vecin payas bromist alegr divertid gracios"),
+    ("suave", "timid dulce tiern tranquil calmad triste"),
+];
+/// Lee el papel («la abuela»), lo que el narrador cuenta cerca de su nombre («la anciana Carla») y como habla.
+fn rasgos(g: &Guion, p: &Personaje) -> HashSet<&'static str> {
+    let mut r = HashSet::new();
+    let mira = |r: &mut HashSet<&'static str>, x: &str| {
+        for (rasgo, raices) in RASGOS {
+            if raices.split_whitespace().any(|y| x.starts_with(y)) {
+                r.insert(rasgo);
+            }
+        }
+    };
+    let palabras = |t: &str| -> Vec<String> {
+        let l = llano(t).replace('ñ', "n");
+        l.split(|c: char| !c.is_alphanumeric()).filter(|x| !x.is_empty()).map(String::from).collect()
+    };
+    let nombre = palabras(&p.nombre);
+    nombre.iter().for_each(|x| mira(&mut r, x));
+    let Some(propio) = nombre.iter().find(|x| x.len() > 3 && !en("dona senor senora", x)) else { return r };
+    let (mut tonos, mut gritos, mut dichas) = (HashMap::new(), 0, 0);
+    for f in g.partes.iter().flatten() {
+        if f.quien == p.clave {
+            dichas += 1;
+            gritos += usize::from(f.texto.contains('!'));
+            *tonos.entry(f.tono.unwrap_or("normal")).or_insert(0) += 1;
+        } else if f.quien == NARRADOR {
+            for frase in f.texto.split(['.', '!', '?', ';']) {
+                let ps = palabras(frase);
+                for (i, _) in ps.iter().enumerate().filter(|(_, x)| *x == propio) {
+                    ps[i.saturating_sub(4)..ps.len().min(i + 5)].iter().for_each(|x| mira(&mut r, x));
+                }
+            }
+        }
+    }
+    let casi = |t: &str| tonos.get(t).is_some_and(|n| n * 2 >= dichas);
+    if casi("enojado") {
+        r.insert("fuerte");
+    }
+    if casi("triste") || casi("miedo") {
+        r.insert("suave");
+    }
+    if casi("alegre") || dichas > 1 && gritos == dichas && !casi("enojado") {
+        r.insert("alegre");
+    }
+    r
+}
+
+/// Un numero que siempre sale igual para el mismo texto, en cualquier sistema y version.
+pub fn semilla(t: &str) -> u64 {
+    let h = t.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
+    let h = (h ^ (h >> 33)).wrapping_mul(0xff51_afd7_ed55_8ccd);
+    h ^ (h >> 33)
+}
+
+/// Palabras distintas de un guion, sin las cortas, que salen en todos.
+fn vocabulario(t: &str) -> HashSet<String> {
+    llano(t).split(|c: char| !c.is_alphanumeric()).filter(|x| x.chars().count() > 3).map(String::from).collect()
+}
+/// Hace falta algo de texto para saber si es otra historia.
+pub fn se_puede_comparar(t: &str) -> bool {
+    vocabulario(t).len() >= 5
+}
+/// Si es la historia de antes, corregida o continuada, sus personajes conservan la voz. Si es otra, se reparte de nuevo.
+pub fn misma_historia(antes: &str, ahora: &str) -> bool {
+    let (a, b) = (vocabulario(antes), vocabulario(ahora));
+    if a.len() < 5 || b.len() < 5 {
+        return true;
+    }
+    if a.intersection(&b).count() * 2 >= a.len().min(b.len()) {
+        return true;
+    }
+    // otro capitulo: texto nuevo, pero hablan los mismos
+    let quienes = |t: &str| -> HashSet<String> { leer(t).personajes.into_iter().map(|p| p.clave).filter(|c| c != NARRADOR).collect() };
+    let (a, b) = (quienes(antes), quienes(ahora));
+    let iguales = a.intersection(&b).count();
+    iguales >= 2 && iguales * 2 >= a.len().min(b.len())
+}
+
+/// Una voz para cada personaje, segun la historia y como es cada uno. Respeta las ya puestas y no repite mientras queden libres.
+/// `semilla` cambia con cada historia: entre las voces que le van bien a alguien, decide cual le toca.
 pub fn repartir(
     g: &Guion,
     estilo: &str,
     voces: &[FichaVoz],
-    a_mano: &HashMap<String, String>,
+    puestas: &HashMap<String, String>,
     mujeres: &HashMap<String, bool>,
+    semilla_de: u64,
 ) -> HashMap<String, String> {
     let gustos: &[&str] = match estilo {
-        "Terror" => &["Terror", "Emotivo", "Historias", "Tutorial", "Épico", "TikTok"],
-        "TikTok" => &["TikTok", "Tutorial", "Historias", "Emotivo", "Épico", "Terror"],
-        "Tutorial" => &["Tutorial", "Historias", "TikTok", "Emotivo", "Épico", "Terror"],
-        "Emotivo" => &["Emotivo", "Historias", "Tutorial", "TikTok", "Épico", "Terror"],
-        "Épico" => &["Épico", "Historias", "Emotivo", "Tutorial", "TikTok", "Terror"],
-        _ => &["Historias", "Tutorial", "Emotivo", "TikTok", "Épico", "Terror"],
+        "Terror" => &["Terror", "Emotivo", "Historias"],
+        "TikTok" => &["TikTok", "Tutorial", "Historias"],
+        "Tutorial" => &["Tutorial", "Historias", "TikTok"],
+        "Emotivo" => &["Emotivo", "Historias", "Tutorial"],
+        "Épico" => &["Épico", "Historias", "Emotivo"],
+        _ => &["Historias", "Tutorial", "Emotivo"],
     };
     let mut r: HashMap<String, String> = g
         .personajes
         .iter()
-        .filter_map(|p| Some((p.clave.clone(), voces.iter().find(|v| Some(&v.id) == a_mano.get(&p.clave))?.id.clone())))
+        .filter_map(|p| Some((p.clave.clone(), voces.iter().find(|v| Some(&v.id) == puestas.get(&p.clave))?.id.clone())))
         .collect();
     let mut usadas: HashSet<String> = r.values().cloned().collect();
     for p in &g.personajes {
@@ -402,14 +490,16 @@ pub fn repartir(
             continue;
         }
         let mujer = mujeres.get(&p.clave).copied().or(p.mujer);
-        let orden = |v: &&FichaVoz| {
-            (usadas.contains(&v.id), mujer.is_some_and(|m| m != v.mujer), gustos.iter().position(|e| *e == v.estilo).unwrap_or(9))
+        let narra = p.clave == NARRADOR;
+        let suyos = if narra { HashSet::new() } else { rasgos(g, p) };
+        let nota = |v: &FichaVoz| {
+            let gusto = gustos.iter().position(|e| *e == v.estilo).map_or(0, |i| 40 - 10 * i as u64);
+            let parecido = 45 * v.rasgos.split_whitespace().filter(|x| suyos.contains(x)).count() as u64;
+            let narrador = if narra && v.estilo == "Historias" { 10 } else { 0 };
+            gusto + parecido + narrador + semilla(&format!("{semilla_de}/{}/{}", p.clave, v.id)) % 60
         };
         // si no se sabe quien es, lo del genero no cuenta; el genero pesa mas que no repetir
-        let elegida = voces.iter().min_by_key(|v| {
-            let (usada, otro, gusto) = orden(v);
-            (otro, usada, gusto)
-        });
+        let elegida = voces.iter().max_by_key(|v| (mujer.is_none_or(|m| m == v.mujer), !usadas.contains(&v.id), nota(v)));
         if let Some(v) = elegida {
             usadas.insert(v.id.clone());
             r.insert(p.clave.clone(), v.id.clone());
@@ -511,17 +601,66 @@ mod pruebas {
     fn voces() -> Vec<FichaVoz> {
         serde_json::from_slice(&std::fs::read("recursos/voces.json").unwrap()).unwrap()
     }
+    fn reparto(t: &str, puestas: &HashMap<String, String>, semilla: u64) -> HashMap<String, String> {
+        repartir(&leer(t), estilo(t), &voces(), puestas, &HashMap::new(), semilla)
+    }
     #[test]
     fn cinco_personajes_cinco_voces() {
         let g = leer("Ana: hola\nRosa: hola\nPedro: hola\nLuis: hola\nCarmen: hola");
         let v = voces();
         let a_mano = HashMap::from([("rosa".to_string(), "mia".to_string())]);
-        let r = repartir(&g, "Terror", &v, &a_mano, &HashMap::new());
-        assert_eq!(r["rosa"], "mia");
-        assert_eq!(r.values().collect::<HashSet<_>>().len(), 5);
-        for p in &g.personajes {
-            assert_eq!(v.iter().find(|x| x.id == r[&p.clave]).unwrap().mujer, p.mujer.unwrap(), "{}", p.nombre);
+        for s in 0..50 {
+            let r = repartir(&g, "Terror", &v, &a_mano, &HashMap::new(), s);
+            assert_eq!(r["rosa"], "mia");
+            assert_eq!(r.values().collect::<HashSet<_>>().len(), 5);
+            for p in &g.personajes {
+                assert_eq!(v.iter().find(|x| x.id == r[&p.clave]).unwrap().mujer, p.mujer.unwrap(), "{}", p.nombre);
+            }
         }
-        assert_eq!(v.iter().find(|x| x.id == r["ana"]).unwrap().estilo, "Terror");
+    }
+    #[test]
+    fn cada_historia_con_otras_voces() {
+        let t = "Era de noche.\nMaría: ¿Quién está ahí?\nPedro: Soy yo.";
+        let elencos: HashSet<Vec<String>> = (0..20)
+            .map(|s| {
+                let r = reparto(t, &HashMap::new(), s);
+                vec![r["narrador"].clone(), r["maria"].clone(), r["pedro"].clone()]
+            })
+            .collect();
+        assert!(elencos.len() >= 12, "solo {} elencos distintos", elencos.len());
+        assert_eq!(reparto(t, &HashMap::new(), 7), reparto(t, &HashMap::new(), 7));
+    }
+    #[test]
+    fn la_voz_de_un_personaje_no_se_mueve() {
+        let t = "Era de noche.\nMaría: ¿Quién está ahí?\nPedro: Soy yo.";
+        let antes = reparto(t, &HashMap::new(), 3);
+        let luego = reparto(&format!("Luis: Esperen.\nAna: Hay sangre, un cadáver y un fantasma.\n{t}\nMaría: ¡Ah!"), &antes, 3);
+        for (quien, voz) in &antes {
+            assert_eq!(&luego[quien], voz, "{quien}");
+        }
+        assert_eq!(luego.values().collect::<HashSet<_>>().len(), 5);
+    }
+    #[test]
+    fn la_voz_va_con_el_personaje() {
+        let t = "El anciano rey Andrés entró en la sala.\nAndrés: Traigan mi espada.\nLa niña: Tengo sueño.";
+        let g = leer(t);
+        let quien = |c: &str| rasgos(&g, g.personajes.iter().find(|p| p.clave == c).unwrap());
+        assert_eq!(quien("andres"), HashSet::from(["mayor", "fuerte"]));
+        assert!(quien("la niña").contains("joven"), "{:?}", quien("la niña"));
+        let v = voces();
+        for s in 0..30 {
+            let r = reparto(t, &HashMap::new(), s);
+            let suya = &v.iter().find(|x| x.id == r["andres"]).unwrap().rasgos;
+            assert!(suya.contains("mayor") || suya.contains("fuerte"), "{suya}");
+        }
+    }
+    #[test]
+    fn otra_historia_o_la_misma() {
+        let a = "La puerta se cerró de golpe cuando Marta llegó a la vieja casa del bosque.\nMarta: ¿Quién anda ahí?\nPedro: No abras.";
+        assert!(misma_historia(a, &format!("{a}\nDe pronto alguien gritó desde el sótano oscuro.")));
+        assert!(misma_historia(a, "Pasaron veinte años sobre aquel pueblo.\nMarta: Todavía sueño con aquello.\nPedro: Olvídalo."));
+        assert!(!misma_historia(a, "Hoy vamos a preparar arroz con pollo, una receta sencilla para toda la familia."));
+        assert!(misma_historia(a, "Hoy"));
+        assert!(misma_historia("", a));
     }
 }

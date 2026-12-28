@@ -5,6 +5,7 @@
   "estilo": "Terror",
   "detalle": "Grave y tenebroso",
   "mujer": false,
+  "rasgos": "mayor fuerte misterioso",
   "tono": "#c9a3f5",
   "texto": "Eran las tres de la mañana... cuando escuché que alguien susurraba mi nombre. Lo peor es que yo... vivo completamente solo.",
   "tonos": {
@@ -20,6 +21,7 @@
   "estilo": "Terror",
   "detalle": "Susurro inquietante",
   "mujer": false,
+  "rasgos": "misterioso suave",
   "tono": "#c9a3f5",
   "texto": "No hagas ruido. Hay algo detrás de la puerta, y lleva horas respirando. Si lo escuchas reír... no mires.",
   "tonos": {
@@ -35,6 +37,7 @@
   "estilo": "Terror",
   "detalle": "Suave y escalofriante",
   "mujer": true,
+  "rasgos": "misterioso suave",
   "tono": "#c9a3f5",
   "texto": "La niña sonrió y me señaló la ventana. Me dijo: ella siempre te mira cuando duermes... Entonces, la luz se apagó.",
   "tonos": {
@@ -50,6 +53,7 @@
   "estilo": "Terror",
   "detalle": "Asustada, muy real",
   "mujer": true,
+  "rasgos": "joven suave",
   "tono": "#c9a3f5",
   "texto": "Te juro que cerré la puerta con llave. ¡La cerré! Y cuando volteé... estaba abierta, y había huellas mojadas en el piso.",
   "tonos": {
@@ -65,6 +69,7 @@
   "estilo": "Historias",
   "detalle": "Narrador de documental",
   "mujer": false,
+  "rasgos": "fuerte amable",
   "tono": "#ffd479",
   "texto": "Nadie lo sabía entonces, pero aquel hombre estaba a punto de cambiar la historia para siempre. Y todo empezó con un simple error.",
   "tonos": {
@@ -80,6 +85,7 @@
   "estilo": "Historias",
   "detalle": "Narradora envolvente",
   "mujer": true,
+  "rasgos": "mayor misterioso",
   "tono": "#ffd479",
   "texto": "Dicen que en ese pueblo el tiempo se detuvo. Y cuando por fin abrieron la vieja casa, encontraron la mesa servida para cinco.",
   "tonos": {
@@ -95,6 +101,7 @@
   "estilo": "TikTok",
   "detalle": "Joven y con mucha energía",
   "mujer": false,
+  "rasgos": "joven alegre",
   "tono": "#ff9ecb",
   "texto": "¡No vas a creer lo que hizo este tipo! Compró una isla por error, y lo que encontró ahí... ¡te va a volar la cabeza!",
   "tonos": {
@@ -110,6 +117,7 @@
   "estilo": "TikTok",
   "detalle": "Relajado y con humor",
   "mujer": false,
+  "rasgos": "joven alegre",
   "tono": "#ff9ecb",
   "texto": "A ver, te cuento, porque esto está buenísimo. El tipo llega tarde, sin zapatos, ¡y encima pide un aumento! ¿Tú qué harías?",
   "tonos": {
@@ -125,6 +133,7 @@
   "estilo": "TikTok",
   "detalle": "Juvenil y muy alegre",
   "mujer": true,
+  "rasgos": "joven alegre",
   "tono": "#ff9ecb",
   "texto": "¡Espera, espera, no te vayas! Porque lo que pasó después es una locura. Yo me quedé así, ¡con la boca abierta!",
   "tonos": {
@@ -140,6 +149,7 @@
   "estilo": "TikTok",
   "detalle": "Pícara, de chisme",
   "mujer": true,
+  "rasgos": "joven alegre misterioso",
   "tono": "#ff9ecb",
   "texto": "Amiga, siéntate, porque este chisme está fuerte. Resulta que ella lo sabía todo... ¡y no dijo ni una sola palabra!",
   "tonos": {
@@ -155,6 +165,7 @@
   "estilo": "Tutorial",
   "detalle": "Claro y amable",
   "mujer": false,
+  "rasgos": "amable alegre",
   "tono": "#8fd3ff",
   "texto": "Hola, hoy te voy a enseñar un truco que te va a ahorrar horas de trabajo. Es muy fácil, así que vamos paso a paso.",
   "tonos": {
@@ -170,6 +181,7 @@
   "estilo": "Tutorial",
   "detalle": "Cercana y clara",
   "mujer": true,
+  "rasgos": "joven amable",
   "tono": "#8fd3ff",
   "texto": "¿Listo para empezar? Primero abre la aplicación y busca este botón. ¿Lo ves? Perfecto, ahora viene la mejor parte.",
   "tonos": {
@@ -185,6 +197,7 @@
   "estilo": "Emotivo",
   "detalle": "Cálido y profundo",
   "mujer": false,
+  "rasgos": "suave amable",
   "tono": "#ffb59e",
   "texto": "Mi papá trabajó toda su vida para que yo pudiera estudiar. El día que me gradué, él ya no estaba... pero sé que me estaba mirando.",
   "tonos": {
@@ -200,6 +213,7 @@
   "estilo": "Emotivo",
   "detalle": "Dulce y conmovedora",
   "mujer": true,
+  "rasgos": "suave amable mayor",
   "tono": "#ffb59e",
   "texto": "Guardó esa carta durante cuarenta años. Nunca se atrevió a enviarla... hasta el día en que él volvió a tocar su puerta.",
   "tonos": {
@@ -215,6 +229,7 @@
   "estilo": "Épico",
   "detalle": "Potente, de tráiler",
   "mujer": false,
+  "rasgos": "mayor fuerte",
   "tono": "#a5e39a",
   "texto": "En un mundo donde todos se rindieron, un solo hombre decidió luchar. Esta es la batalla que nadie se atrevió a contar.",
   "tonos": {
@@ -230,6 +245,7 @@
   "estilo": "Épico",
   "detalle": "Firme e intensa",
   "mujer": true,
+  "rasgos": "mayor fuerte",
   "tono": "#a5e39a",
   "texto": "Le dijeron que era imposible. Que ninguna mujer había llegado tan lejos. Ella no respondió... simplemente, avanzó.",
   "tonos": {
