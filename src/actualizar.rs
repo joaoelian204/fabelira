@@ -4,6 +4,7 @@ use crate::{
     puente, rutas, sistema, Ventana,
 };
 use serde_json::Value;
+use slint::{ModelRc, SharedString, VecModel};
 use std::process::Stdio;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -40,6 +41,8 @@ pub fn buscar() {
         if let Some(v) = v.filter(|v| v["ev"] == "version") {
             w.set_version_nueva(v["version"].as_str().unwrap_or("").into());
             w.set_version_megas(megas(&v["bytes"]) as i32);
+            let trae = v["novedades"].as_array().into_iter().flatten().filter_map(Value::as_str).map(SharedString::from);
+            w.set_version_novedades(ModelRc::new(VecModel::from_iter(trae)));
             w.set_version_estado(HAY);
         }
     };
@@ -114,9 +117,6 @@ fn explicar(cod: &str) -> &'static str {
 pub fn cancelar(a: &Ap, w: &Ventana) {
     turno(&mut a.borrow_mut());
     w.set_version_estado(HAY);
-}
-pub fn novedades() {
-    sistema::abrir(&format!("https://github.com/{}/releases/latest", repo()));
 }
 /// Lo ultimo de todo, cuando esta ventana ya solto sus archivos: abre la version nueva si se pidio reiniciar.
 /// En Windows es ahora cuando se instala, porque un programa abierto no se puede cambiar.

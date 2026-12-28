@@ -84,7 +84,6 @@ pub fn conectar(a: &Ap, w: &Ventana) {
     al!(on_activar_drive, |_a, w| sistema::abrir(&format!("{ACTIVAR_DRIVE}&authuser={}", w.get_correo())));
     al!(on_actualizar, |a, w| actualizar::instalar(a, w));
     al!(on_actualizar_cancelar, |a, w| actualizar::cancelar(a, w));
-    al!(on_novedades, |_a, _w| actualizar::novedades());
     al!(on_reiniciar, |a, w| {
         a.borrow_mut().reiniciar = true;
         let _ = w.hide();

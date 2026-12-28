@@ -1,4 +1,5 @@
 import { Tema } from "tema.slint";
+import { ScrollView } from "std-widgets.slint";
 import { Aviso, Boton } from "componentes.slint";
 import { PanelGuion } from "editor.slint";
 import { PanelVoces, Personaje, Voz } from "voces.slint";
@@ -26,6 +27,7 @@ export component Ventana inherits Window {
     in property <int> version-megas;
     in property <float> version-avance;
     in property <string> version-detalle;
+    in property <[string]> version-novedades;
     // guion
     in-out property <string> nombre;
     in-out property <string> guion;
@@ -101,7 +103,6 @@ export component Ventana inherits Window {
     callback salir();
     callback actualizar();
     callback actualizar-cancelar();
-    callback novedades();
     callback reiniciar();
 
     VerticalLayout {
@@ -243,8 +244,18 @@ export component Ventana inherits Window {
             : root.version-estado == 2 ? "Actualizando a la versión " + root.version-nueva
             : "Hay una versión nueva: " + root.version-nueva;
         cuerpo: root.version-estado == 3 ? "Reinicia para empezar a usarla. Tu guion y tu sesión se conservan."
-            : root.version-estado == 1 ? "Tienes la " + root.version + ". Se descargarán " + root.version-megas + " MB y se comprobará el archivo antes de cambiarlo. Tu guion y tu sesión se conservan."
+            : root.version-estado == 1 ? "Tienes la " + root.version + ". Se descargarán " + root.version-megas + " MB. Tu cuenta y tu guion se quedan como están."
             : root.version-detalle;
+        if root.version-estado == 1 && root.version-novedades.length > 0: ScrollView {
+            height: min(260px, trae.preferred-height);
+            trae := VerticalLayout {
+                width: parent.visible-width;
+                alignment: start;
+                spacing: 10px;
+                padding-right: 14px;
+                for x in root.version-novedades: Text { text: x; color: Tema.texto; font-size: 14px; wrap: word-wrap; }
+            }
+        }
         if root.version-estado == 2: Rectangle {
             height: 8px;
             border-radius: 4px;
@@ -260,7 +271,6 @@ export component Ventana inherits Window {
         if root.version-estado == 1: Boton { texto: "Actualizar ahora"; clase: 1; height: 44px; pulsado => { root.actualizar(); } }
         if root.version-estado == 4: Boton { texto: "Intentar de nuevo"; clase: 1; height: 44px; pulsado => { root.actualizar(); } }
         if root.version-estado == 3: Boton { texto: "Reiniciar ahora"; clase: 1; height: 44px; pulsado => { root.reiniciar(); } }
-        if root.version-estado == 1: Boton { texto: "Ver novedades"; height: 44px; pulsado => { root.novedades(); } }
         if root.version-estado == 2: Boton { texto: "Cancelar"; height: 44px; pulsado => { root.actualizar-cancelar(); root.capa = 0; } }
         if root.version-estado != 2: Boton { texto: "Más tarde"; clase: 2; height: 40px; pulsado => { root.capa = 0; } }
     }

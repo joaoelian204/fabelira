@@ -56,7 +56,18 @@ def ultima(repo, actual):
     urls = [a[n]["browser_download_url"] for n in (ARCHIVO, ARCHIVO + ".sha256")]
     if not all(u.startswith(base) for u in urls):
         return None
-    return {"version": j["tag_name"].lstrip("v"), "bytes": int(a[ARCHIVO]["size"]), "url": urls[0], "huella": urls[1]}
+    return {
+        "version": j["tag_name"].lstrip("v"),
+        "bytes": int(a[ARCHIVO]["size"]),
+        "url": urls[0],
+        "huella": urls[1],
+        "novedades": novedades(j.get("body")),
+    }
+
+
+def novedades(notas):
+    """Los puntos de las notas, sin sus marcas. Son los mismos que lee Android (android/publicar.sh)."""
+    return [re.sub(r"[*`]", "", x[2:]).strip()[:400] for x in (notas or "").splitlines() if x.startswith("- ")][:8]
 
 
 def entorno_limpio():
@@ -167,7 +178,7 @@ def main(args):
             anotar(type(e).__name__)
             return
         if u:
-            ev("version", version=u["version"], bytes=u["bytes"])
+            ev("version", version=u["version"], bytes=u["bytes"], novedades=u["novedades"])
     elif args[0] == "instalar":
         instalar(*args[1:4])
     elif args[0] in ("abrir", "poner"):
