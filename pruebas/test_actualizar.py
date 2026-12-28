@@ -23,7 +23,7 @@ def paquete(version, relleno=0):
 
 
 class GitHub:
-    def __init__(self, etiqueta="v1.1.0", datos=None, huella=None, recorte=0, lento=0.0, url=None, estado=200):
+    def __init__(self, etiqueta="v1.1.0", datos=None, huella=None, recorte=0, lento=0.0, url=None, estado=200, notas=None):
         datos = datos if datos is not None else paquete("1.1.0")
         huella = huella or hashlib.sha256(datos).hexdigest()
 
@@ -33,7 +33,7 @@ class GitHub:
                 if s.path == f"/repos/{REPO}/releases/latest":
                     d = f"{url or base}/{REPO}/releases/download/{etiqueta}/"
                     a = [{"name": n, "size": len(datos), "browser_download_url": d + n} for n in (NOMBRE, NOMBRE + ".sha256")]
-                    return s.manda(json.dumps({"tag_name": etiqueta, "assets": a}).encode(), estado)
+                    return s.manda(json.dumps({"tag_name": etiqueta, "assets": a, "body": notas}).encode(), estado)
                 if s.path.endswith(".sha256"):
                     return s.manda(f"{huella}  {NOMBRE}\n".encode())
                 return s.manda(datos, corta=recorte)
@@ -100,6 +100,11 @@ class Actualizar(unittest.TestCase):
             self.assertEqual(self.buscar(gh, actual), [])
         self.assertEqual(self.buscar(None), [], "sin internet no dice nada")
         self.assertEqual(self.buscar(GitHub(url="https://otro-sitio.example")), [], "solo se baja del propio proyecto")
+
+    def test_cuenta_que_trae(self):
+        notas = "Hola\r\n\r\n- **Nuevo: voces.** Con `María: hola`.\r\n- **Mejora: rapidez.**\r\n"
+        self.assertEqual(self.buscar(GitHub(notas=notas))[0]["novedades"], ["Nuevo: voces. Con María: hola.", "Mejora: rapidez."])
+        self.assertEqual(self.buscar(GitHub())[0]["novedades"], [])
 
     def test_instala(self):
         datos = paquete("1.1.0", 3_000_000)
