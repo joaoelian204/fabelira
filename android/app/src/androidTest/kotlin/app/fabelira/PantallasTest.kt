@@ -51,7 +51,12 @@ class PantallasTest {
             assertTrue(JSONObject(Modelo.encargo()).getString("idioma") == "it")
             haz { assertTrue(Modelo.raros(t).isEmpty()); Modelo.hoja = Hoja.Ajustes }
             foto("ajustes-idioma")
-            haz { Modelo.idioma("") }
+            // otro guion en otro idioma suelta el que se eligió a mano
+            haz { assertTrue(Modelo.poner("It was a dark night and nobody had come back to the old house.", "otro.txt")) }
+            assertEquals("", Modelo.idioma)
+            assertEquals("en", Modelo.guion.principal)
+            haz { Modelo.hoja = Hoja.Ajustes }
+            foto("ajustes-detectado")
         }
     }
 
