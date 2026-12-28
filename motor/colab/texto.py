@@ -94,7 +94,8 @@ def _trozos_juntos(t, idioma, tope):
 
 def palabras(t, idioma="es"):
     """Las palabras sin tildes, mayusculas ni signos. En chino y japones, letra por letra."""
-    t = unicodedata.normalize("NFKD", numeros(t, idioma).lower().replace("ß", "ss").replace("-", " "))
+    # el que escucha a veces parte «n'est» en dos: se separa siempre
+    t = unicodedata.normalize("NFKD", re.sub("[-'’]", " ", numeros(t, idioma).lower().replace("ß", "ss")))
     t = unicodedata.normalize("NFC", "".join(c for c in t if unicodedata.category(c) != "Mn"))
     t = "".join(f" {c} " if ancha(c) else c for c in t if c.isalnum() or c.isspace())
     return t.split()
