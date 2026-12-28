@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- recursos/fabelira.svg completo, con su fondo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="112dp" android:height="112dp" android:viewportWidth="512" android:viewportHeight="512">
+    <path android:pathData="M140,24h232a116,116 0 0 1 116,116v232a116,116 0 0 1 -116,116h-232a116,116 0 0 1 -116,-116v-232a116,116 0 0 1 116,-116z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="24" android:startY="24" android:endX="210" android:endY="488" android:startColor="#2B3152" android:endColor="#141724" android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M193,204a20,20 0 0,1 20,20v72a20,20 0 0,1 -40,0v-72a20,20 0 0,1 20,-20z M256,120a20,20 0 0,1 20,20v186a20,20 0 0,1 -40,0v-186a20,20 0 0,1 20,-20z M319,204a20,20 0 0,1 20,20v72a20,20 0 0,1 -40,0v-72a20,20 0 0,1 20,-20z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="150" android:startY="110" android:endX="370" android:endY="350" android:startColor="#FFC56B" android:endColor="#FF6B57" android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path android:strokeColor="#F6F1E7" android:strokeWidth="36" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M92,134C112,100 160,112 156,156C152,196 104,226 104,288C104,364 172,410 256,410C340,410 408,364 408,288C408,226 360,196 356,156C352,112 400,100 420,134" />
+</vector>

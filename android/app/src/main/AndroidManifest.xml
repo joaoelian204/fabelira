@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Hablar con Google -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Seguir esperando el audio aunque se apague la pantalla -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Avisar cuando el audio está listo. Es el único que se le pregunta a la persona, y puede decir que no -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Algunos teléfonos, como los Xiaomi, congelan la app al salir aunque esté trabajando. La persona decide si lo permite -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Actualizarse desde dentro. La primera vez Android le pregunta a la persona si lo permite -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/sin_copias"
+        android:icon="@mipmap/icono"
+        android:label="${nombre}"
+        android:networkSecurityConfig="@xml/red"
+        android:theme="@style/Fabelira">
+        <activity
+            android:name=".Principal"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".Creador"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- Apaga la máquina de Google si Android cerró la app antes de tiempo -->
+        <receiver
+            android:name=".Apagador"
+            android:exported="false" />
+        <receiver
+            android:name=".Actualizar$Instalada"
+            android:exported="false" />
+    </application>
+</manifest>
