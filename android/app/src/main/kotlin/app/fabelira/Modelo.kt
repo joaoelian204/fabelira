@@ -277,8 +277,8 @@ object Modelo {
         ir(Vista.Entrar)
     }
 
-    private suspend fun leer() {
-        val pide = JSONObject().put("texto", texto).put("voces", JSONObject(elegidas)).toString()
+    private suspend fun leer(previo: String = "") {
+        val pide = JSONObject().put("texto", texto).put("antes", previo).put("voces", JSONObject(elegidas)).toString()
         val j = withContext(Dispatchers.Default) { JSONObject(Nucleo.leer(pide)) }
         guion = Guion(
             j.getJSONArray("personajes").objetos().map { Personaje(it.getString("clave"), it.getString("nombre"), it.getString("voz")) },
@@ -287,6 +287,8 @@ object Modelo {
             },
             j.getJSONArray("tandas").let { t -> List(t.length()) { Tanda(t.getJSONArray(it).getInt(0), t.getJSONArray(it).getInt(1)) } },
         )
+        // desde aquí cada personaje se queda con su voz, aunque el guion se corrija
+        elegidas = elegidas + guion.personajes.associate { it.clave to it.voz }
         if (nombre.isEmpty()) nombre = j.getString("nombre")
     }
 
@@ -298,7 +300,7 @@ object Modelo {
             nombre = titulo.ifEmpty { deArchivo.substringBeforeLast('.').replace(Regex("[-_]+"), " ").trim().replaceFirstChar { it.uppercase() } }
         }
         texto = t.trim()
-        leer()
+        leer(antes.first)
         if (guion.partes.isEmpty()) {
             texto = antes.first
             guion = antes.second

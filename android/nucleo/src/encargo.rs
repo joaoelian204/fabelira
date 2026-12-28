@@ -11,6 +11,9 @@ pub struct FichaVoz {
     pub id: String,
     pub estilo: String,
     pub mujer: bool,
+    /// Cómo es: «mayor fuerte». Ayuda a darle un personaje que se le parezca.
+    #[serde(default)]
+    pub rasgos: String,
     /// Lo que dice la grabación que imita, y la de cada emoción.
     #[serde(default)]
     pub texto: String,
@@ -205,11 +208,13 @@ fn elegidas(j: &Value) -> HashMap<String, String> {
     j["voces"].as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.into()))).collect()
 }
 
-/// Quién habla, qué dice y con qué voz. `j`: `texto` y `voces` (las que la persona cambió a mano).
+/// Quién habla, qué dice y con qué voz. `j`: `texto`, `voces` (las que ya tiene cada uno) y `antes`, el guion que había.
 pub fn leer(j: &Value) -> Value {
     let texto = j["texto"].as_str().unwrap_or("");
     let g = entender(texto);
-    let r = reparto::repartir(&g, reparto::estilo(texto), &VOCES, &elegidas(j), &HashMap::new());
+    // las voces que venían son de la historia de antes: si esta es otra, empieza con las suyas
+    let puestas = if reparto::misma_historia(j["antes"].as_str().unwrap_or(""), texto) { elegidas(j) } else { HashMap::new() };
+    let r = reparto::repartir(&g, reparto::estilo(texto), &VOCES, &puestas, &HashMap::new(), reparto::semilla(texto));
     let cual = |c: &str| g.personajes.iter().position(|p| p.clave == c);
     json!({
         "personajes": g.personajes.iter().map(|p| json!({ "clave": p.clave, "nombre": p.nombre, "voz": r[&p.clave] })).collect::<Vec<_>>(),
@@ -229,7 +234,7 @@ pub fn armar(j: &Value) -> Value {
         return Value::Null;
     }
     let estilo = reparto::estilo(texto);
-    let r = reparto::repartir(&g, estilo, &VOCES, &elegidas(j), &HashMap::new());
+    let r = reparto::repartir(&g, estilo, &VOCES, &elegidas(j), &HashMap::new(), reparto::semilla(texto));
     let emocion = j["emocion"] == true;
     // si se marcó alguna emoción a mano, también hacen falta sus grabaciones
     let con_tonos = emocion || g.partes.iter().flatten().any(|f| f.tono.is_some());

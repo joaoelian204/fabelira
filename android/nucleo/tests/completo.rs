@@ -553,6 +553,23 @@ fn del_guion_al_encargo() {
 }
 
 #[test]
+fn cada_personaje_conserva_su_voz_y_otra_historia_reparte_de_nuevo() {
+    let a = "La puerta se cerró de golpe cuando Marta llegó a la vieja casa.\nMarta: ¿Quién anda ahí?\nPedro: No abras.";
+    let uno = encargo::leer(&json!({ "texto": a }));
+    let voces: serde_json::Map<String, Value> =
+        uno["personajes"].as_array().unwrap().iter().map(|p| (p["clave"].as_str().unwrap().into(), p["voz"].clone())).collect();
+    let de = |j: &Value, quien: &str| j["personajes"].as_array().unwrap().iter().find(|p| p["clave"] == quien).unwrap()["voz"].clone();
+    // la misma historia, corregida y con alguien nuevo al principio
+    let dos = encargo::leer(&json!({ "texto": format!("Luis: Esperen.\n{a}"), "antes": a, "voces": voces }));
+    for q in ["narrador", "marta", "pedro"] {
+        assert_eq!(de(&dos, q), voces[q], "{q}");
+    }
+    // otra historia no hereda las voces de esta
+    let b = "Hoy vamos a preparar arroz con pollo, una receta sencilla para toda la familia.";
+    let sola = encargo::leer(&json!({ "texto": b }));
+    assert_eq!(encargo::leer(&json!({ "texto": b, "antes": a, "voces": voces })), sola);
+}
+#[test]
 fn un_texto_sin_nombres_lo_lee_una_sola_voz() {
     let l = encargo::leer(
         &json!({ "texto": "Carla abrió la casa. Todo seguía igual: el reloj parado.\n\nEncontró una foto. Detrás había una frase escrita a mano: «Sabía que volverías»." }),
