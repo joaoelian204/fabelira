@@ -21,8 +21,8 @@ version=$(bash herramientas/version.sh)
 [[ $ficha == *"name='app.fabelira' "* && $ficha == *"versionName='$version'"* ]] || { echo "Este APK no es Fabelira $version: $ficha" >&2; exit 1; }
 cd "$sale"
 sha256sum Fabelira-android.apk >Fabelira-android.apk.sha256
-# las novedades, sin las marcas del CHANGELOG
-bash "$OLDPWD/herramientas/version.sh" notas | sed -n 's/^- //p' | tr -d '*`' | head -5 | jq -Rn \
+# las novedades, sin las marcas del CHANGELOG: las mismas que muestran Linux y Windows (motor/actualizar.py)
+bash "$OLDPWD/herramientas/version.sh" notas | sed -n 's/^- //p' | tr -d '*`' | head -8 | jq -Rn \
   --arg version "$version" --argjson codigo "$(grep -oP "versionCode='\K[0-9]+" <<<"$ficha")" \
   --arg sha256 "$(cut -d' ' -f1 Fabelira-android.apk.sha256)" --argjson bytes "$(stat -c %s Fabelira-android.apk)" \
   '{$version, $codigo, $sha256, $bytes, novedades: [inputs]}' >Fabelira-android.json
