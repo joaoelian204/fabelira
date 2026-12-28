@@ -6,7 +6,7 @@
 
 **Escribe un guion, dale una voz a cada personaje y recibe los audios en tu Google Drive.**
 
-Narraciones en español con emoción, para videos de TikTok, terror, historias y tutoriales.<br>
+Narraciones con emoción en 10 idiomas, para historias, terror, redes y clases.<br>
 Las voces se crean en Google Colab: tu computadora o tu teléfono solo muestra la aplicación.
 
 <a href="../../releases/latest/download/Fabelira-x86_64.exe"><img src="docs/botones/windows.svg" width="300" alt="Descargar para Windows"></a>
@@ -29,7 +29,8 @@ Las voces se crean en Google Colab: tu computadora o tu teléfono solo muestra l
 
 ## Qué hace
 
-- **16 voces inventadas**, 8 de mujer y 8 de hombre, en seis estilos: terror, historias, TikTok, tutorial, emotivo y épico. Cada una con su muestra.
+- **17 voces inventadas**, 9 de mujer y 8 de hombre, en seis estilos: terror, historias, redes, enseñar, drama y tráiler. Cada una con su muestra en cada idioma.
+- **10 idiomas:** español, inglés, portugués, francés, italiano, alemán, ruso, chino, japonés y coreano. Reconoce el de cada frase, así que un guion puede mezclar varios. Lo que está en otro idioma lo marca en rojo antes de crear el audio.
 - **Un audio por parte del guion**, más uno con todo junto si lo quieres. Las partes se separan con una línea en blanco.
 - **Dos tomas por frase, se queda la mejor.** Vuelve a escuchar cada toma y elige la que dice bien el texto, suena como la voz elegida y lleva buen ritmo.
 - **Una voz para cada personaje.** Escribe `María: ¿Quién está ahí?` y Fabelira reconoce a María, sabe que es mujer y le propone una voz distinta a las demás. Tú puedes cambiarla.
