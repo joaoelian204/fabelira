@@ -4,6 +4,8 @@ Lo que cambia en cada versión, contado para quien usa Fabelira. Los números si
 
 ## [Sin publicar]
 
+## [1.5.0] - 2026-12-28
+
 - **Nuevo: las voces hablan 10 idiomas.** Español, inglés, portugués, francés, italiano, alemán, ruso, chino, japonés y coreano. Fabelira reconoce el del guion y cambia sola si pegas otro en otro idioma. También puedes mezclar varios.
 - **Nuevo: Emily,** una voz con acento gringo. Y puedes escuchar cada voz en el idioma que quieras antes de elegirla.
 - **Mejora: Renata, Bruno, Damián, Marco y Zoe suenan más humanos,** con respiraciones y emociones más claras.
