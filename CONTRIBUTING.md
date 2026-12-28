@@ -73,7 +73,7 @@ Si rompe algo que ya funcionaba, lleva `!`: `feat(motor)!: cambia el formato de 
 
 ## Publicar una versión
 
-1. Escribe las novedades en `CHANGELOG.md`, bajo «Sin publicar».
+1. Escribe las novedades en `CHANGELOG.md`, bajo «Sin publicar». Cada una empieza por «Nuevo:», «Cambia:» o «Mejora:» y son 8 como mucho: el aviso de versión nueva las muestra tal cual en Linux, Windows y Android.
 2. Prepara el número: `bash herramientas/version.sh 1.1.0`.
 3. Abre el pull request y únelo cuando todo esté en verde.
 

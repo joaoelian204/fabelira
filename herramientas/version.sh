@@ -21,6 +21,9 @@ case "${1:-}" in
     [[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || falla "La versión se escribe así: 1.2.0"
     [ "$1" != "$actual" ] && [ "$(printf '%s\n%s\n' "$actual" "$1" | sort -V | tail -1)" = "$1" ] || falla "$1 no es mayor que la actual, $actual"
     [ -n "$(notas "Sin publicar")" ] || falla "Escribe primero las novedades en CHANGELOG.md, bajo «Sin publicar»"
+    # el aviso de versión nueva los muestra tal cual en Linux, Windows y Android
+    ! notas "Sin publicar" | grep '^- ' | grep -vE '^- \*\*(Nuevo|Cambia|Mejora): ' || falla "Cada novedad empieza por «- **Nuevo: », «- **Cambia: » o «- **Mejora: »"
+    [ "$(notas "Sin publicar" | grep -c '^- ')" -le 8 ] || falla "En el aviso caben 8 novedades: junta algunas"
     sed -i "0,/^version = \"$actual\"/s//version = \"$1\"/" Cargo.toml
     sed -i "/^name = \"fabelira\"$/{n;s/\"$actual\"/\"$1\"/}" Cargo.lock
     sed -i "s/^## \[Sin publicar\].*/&\n\n## [$1] - $(date +%F)/" CHANGELOG.md
