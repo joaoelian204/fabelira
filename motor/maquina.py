@@ -19,7 +19,18 @@ from entorno import SESION as SES
 from eventos import Cancelado, Fallo, anotar, cancelado, ev
 
 COLAB = [sys.executable, "-X", "utf8", "-B", "-c", f"import sys; sys.path.insert(0, {AQUI!r}); import llavero; llavero.colab()"]
-PARTES = ("audio.py", "bajar.py", "director.py", "montaje.py", "preparar.sh", "subida.py", "subtitulos.py", "texto.py", "trabajador.py")
+PARTES = (
+    "audio.py",
+    "bajar.py",
+    "director.py",
+    "identidad.py",
+    "montaje.py",
+    "preparar.sh",
+    "subida.py",
+    "subtitulos.py",
+    "texto.py",
+    "trabajador.py",
+)
 
 
 def cli(*a, stdin="", t=90, corta=True):

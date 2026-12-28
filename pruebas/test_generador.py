@@ -57,16 +57,24 @@ class Modelo:
     def create_voice_clone_prompt(self, ref_audio, ref_text=None, x_vector_only_mode=False):
         nombre = os.path.basename(ref_audio)[:-4] if isinstance(ref_audio, str) else "v1"
         voz, _, emocion = nombre.partition("-")
-        x = [types.SimpleNamespace(ref=(voz, emocion), ref_spk_embedding=Vector())]
+        x = [types.SimpleNamespace(ref=(voz, emocion), ref_spk_embedding=Vector((voz, emocion)))]
         return x
 
     def generate_voice_clone(self, text, language, voice_clone_prompt, **k):
         assert len(text) == len(voice_clone_prompt) == len(language)
+        for r in voice_clone_prompt:  # con cualquier emocion, quien habla sale de la grabacion normal de esa voz
+            assert r.ref_spk_embedding.de == (r.ref[0], ""), r.ref
         return [hablar(t, r.ref) for t, r in zip(text, voice_clone_prompt)], SR
 
 
 class Vector:
-    float = flatten = lambda self: self
+    float = flatten = cpu = lambda self: self
+
+    def __init__(self, de):
+        self.de = de
+
+    def numpy(self):
+        return np.arange(2048, dtype="float32")
 
 
 class Oido:
