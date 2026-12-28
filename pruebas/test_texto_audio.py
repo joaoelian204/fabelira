@@ -33,6 +33,7 @@ class Texto(unittest.TestCase):
         self.assertEqual(palabras("Straße Nº 21", "de")[0], "strasse")
         self.assertEqual(palabras("Привет, мой друг!", "ru"), ["привет", "мои", "друг"])
         self.assertEqual(palabras("I paid 1,200", "en"), palabras("I paid 1200", "en"))
+        self.assertEqual(palabras("Ce n’est rien", "fr"), palabras("Ce n 'est rien", "fr"))
         self.assertEqual(limpio("I have 3 dogs", "en"), "I have 3 dogs")
         self.assertEqual(separa("昨夜、古い iPhone を。"), ["昨", "夜、", "古", "い", "iPhone", "を。"])
         self.assertEqual(pega(separa("昨夜、古いを。Hola, tú")), "昨夜、古いを。Hola, tú")
