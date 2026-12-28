@@ -1,6 +1,6 @@
 [package]
 name = "fabelira"
-version = "1.4.0"
+version = "1.5.0"
 edition = "2021"
 description = "Convierte guiones en audios con voz natural usando Google Colab y los guarda en Google Drive"
 license = "MIT"
