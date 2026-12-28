@@ -16,6 +16,10 @@ try:
 except ImportError:
     pass
 MX = "Native Latin American Spanish speaker with a neutral Mexican accent. Studio quality, close microphone, no background noise. "
+# las que se rehicieron para que suenen a persona y no a locutor. Sus emociones las crea rehacer.py
+# emily se saco de una grabacion suya en ingles: asi el acento le sale solo al hablar español
+HUMANA = "Real person recorded up close in a quiet room, not a radio announcer and not an actor reading. Native Latin American Spanish speaker with a soft neutral accent. Natural conversational delivery, small audible breaths, uneven rhythm, relaxed diction, genuine feeling. "
+REHECHAS = {"bruno", "damian", "emily", "marco", "renata", "zoe"}
 V = [
     # id, nombre, genero, estilo, descripcion corta, instruccion, texto de referencia
     (
@@ -24,8 +28,8 @@ V = [
         "h",
         "Terror",
         "grave y tenebroso",
-        "Male, 45 years old, very deep and dark voice, slightly raspy. Horror storyteller: slow, tense, menacing, almost whispering at times, with suspenseful pauses.",
-        "Eran las tres de la mañana... cuando escuché que alguien susurraba mi nombre. Lo peor es que yo... vivo completamente solo.",
+        "Male, 45 years old, deep dark slightly raspy voice. He remembers something that truly scared him: quiet, tense, close to the microphone, holding his breath between sentences.",
+        "Yo vivo solo. Por eso, cuando escuché que alguien caminaba en la cocina... no me moví. Me quedé ahí, en la oscuridad, contando los pasos.",
     ),
     (
         "ulises",
@@ -42,8 +46,17 @@ V = [
         "h",
         "Historias",
         "narrador de documental",
-        "Male, 40 years old, warm deep baritone, cinematic documentary narrator. Confident, engaging, with rich intonation and dramatic emphasis on the key words.",
-        "Nadie lo sabía entonces, pero aquel hombre estaba a punto de cambiar la historia para siempre. Y todo empezó con un simple error.",
+        "Male, 42 years old, warm deep baritone. He tells a true story he knows by heart to someone sitting next to him: calm, sure, interested, stressing what matters.",
+        "Lo curioso es que nadie le creyó. El hombre pasó años diciendo que ahí abajo había una ciudad, y se rieron de él... hasta que alguien empezó a cavar.",
+    ),
+    (
+        "emily",
+        "Emily",
+        "m",
+        "Historias",
+        "cálida, con acento gringo",
+        "American woman from California, native English speaker. Female, 30 years old, warm bright medium voice, friendly and natural, relaxed rhythm, small breaths, a smile in the voice. She speaks Spanish fluently but with a clearly noticeable, natural American English accent: American R, English vowels. Not exaggerated, every word easy to understand.",
+        "Yo llegué aquí hace tres años sin conocer a nadie, y mi español era terrible. Pero la señora de la tienda me ayudó... y ahora somos muy buenas amigas.",
     ),
     (
         "leo",
@@ -69,8 +82,8 @@ V = [
         "h",
         "Enseñar",
         "claro y amable",
-        "Adult man, 36 years old, clearly masculine, low warm friendly voice with chest resonance. Tutorial presenter: upbeat, confident, conversational, excellent diction, steady pace.",
-        "Hola, hoy te voy a enseñar un truco que te va a ahorrar horas de trabajo. Es muy fácil, así que vamos paso a paso.",
+        "Male, 36 years old, friendly medium-low clear voice. He shows a friend how to do something, sitting beside him: patient, simple, encouraging.",
+        "Mira, esto parece complicado, pero no lo es. Primero abres esta parte, así, despacio. ¿Viste? Ya casi está, ahora solo falta un paso.",
     ),
     (
         "gael",
@@ -114,8 +127,8 @@ V = [
         "m",
         "Historias",
         "narradora envolvente",
-        "Female, 36 years old, rich velvety voice, captivating storyteller. Expressive, mysterious, elegant intonation, emphasis on surprising details.",
-        "Dicen que en ese pueblo el tiempo se detuvo. Y cuando por fin abrieron la vieja casa, encontraron la mesa servida para cinco.",
+        "Female, 38 years old, warm slightly husky low voice. She tells a story to a friend at night: intimate, curious, unhurried, lets the pauses breathe.",
+        "Mira, yo llegué a ese pueblo sin conocer a nadie. Y la primera noche, cuando ya me iba a dormir... alguien había dejado una luz encendida en la casa de enfrente.",
     ),
     (
         "mia",
@@ -132,8 +145,8 @@ V = [
         "m",
         "Redes",
         "pícara, de chisme",
-        "Female, 27 years old, confident sassy voice with a smirk. Tells juicy gossip to her best friend: playful, dramatic, intrigued, natural pauses.",
-        "Amiga, siéntate, porque este chisme está fuerte. Resulta que ella lo sabía todo... ¡y no dijo ni una sola palabra!",
+        "Female, 29 years old, confident medium voice with a mischievous smile. She shares a juicy secret with her best friend: playful, quick, enjoying it.",
+        "Siéntate, porque esto está buenísimo. ¿Te acuerdas de que ella decía que no lo conocía? Bueno... adivina quién salió en la foto de la boda.",
     ),
     (
         "sara",
@@ -208,7 +221,10 @@ if __name__ == "__main__":
         torch.manual_seed(500 + i)
         t0 = time.time()
         ws, sr = m.generate_voice_design(
-            text=[v[6] for v, _ in b], language=["Spanish"] * len(b), instruct=[MX + v[5] for v, _ in b], max_new_tokens=230
+            text=[v[6] for v, _ in b],
+            language=["Spanish"] * len(b),
+            instruct=[(HUMANA if v[0] in REHECHAS else MX) + v[5] for v, _ in b],
+            max_new_tokens=230,
         )
         print("lote", i, round(time.time() - t0, 1), "s para", round(sum(len(x) for x in ws) / sr, 1), "s de audio", flush=True)
         for (v, k), x in zip(b, ws):

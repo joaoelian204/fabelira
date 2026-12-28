@@ -376,8 +376,10 @@ pub fn estilo(texto: &str) -> &'static str {
     mejor.0
 }
 
+/// Una voz con acento extranjero solo le toca sola a quien el guion pinta asi; para los demas hay que elegirla.
+const ACENTO: &str = "extranjera";
 /// Como es alguien segun lo que se escribe de el. Son los mismos rasgos que llevan las voces en `voces.json`.
-const RASGOS: [(&str, &str); 7] = [
+const RASGOS: [(&str, &str); 8] = [
     ("mayor", "abuel ancian viej veteran"),
     ("joven", "nina nino joven jovencit hija hijo estudiant adolescent muchach"),
     ("fuerte", "rey reina general capitan jefe jefa coronel guerrer soldad demoni diablo monstru gigant policia guardia villan furios"),
@@ -385,6 +387,7 @@ const RASGOS: [(&str, &str); 7] = [
     ("amable", "doctor profesor maestr enfermer madre padre mama papa amable carinos bondados"),
     ("alegre", "amig vecin payas bromist alegr divertid gracios"),
     ("suave", "timid dulce tiern tranquil calmad triste"),
+    (ACENTO, "gring estadounidens norteamerican extranjer turist"),
 ];
 /// Lee el papel («la abuela»), lo que el narrador cuenta cerca de su nombre («la anciana Carla») y como habla.
 fn rasgos(g: &Guion, p: &Personaje) -> HashSet<&'static str> {
@@ -499,8 +502,11 @@ pub fn repartir(
             let narrador = if narra && v.estilo == "Historias" { 10 } else { 0 };
             gusto + parecido + narrador + semilla(&format!("{semilla_de}/{}/{}", p.clave, v.id)) % 60
         };
+        let acento = |v: &FichaVoz| v.rasgos.split_whitespace().any(|x| x == ACENTO);
         // si no se sabe quien es, lo del genero no cuenta; el genero pesa mas que no repetir
-        let elegida = voces.iter().max_by_key(|v| (mujer.is_none_or(|m| m == v.mujer), !usadas.contains(&v.id), nota(v)));
+        let elegida = voces
+            .iter()
+            .max_by_key(|v| (mujer.is_none_or(|m| m == v.mujer), acento(v) == suyos.contains(ACENTO), !usadas.contains(&v.id), nota(v)));
         if let Some(v) = elegida {
             usadas.insert(v.id.clone());
             r.insert(p.clave.clone(), v.id.clone());
@@ -653,6 +659,15 @@ mod pruebas {
             let r = reparto(t, &HashMap::new(), s);
             let suya = &v.iter().find(|x| x.id == r["andres"]).unwrap().rasgos;
             assert!(suya.contains("mayor") || suya.contains("fuerte"), "{suya}");
+        }
+    }
+    #[test]
+    fn el_acento_solo_para_quien_lo_tiene() {
+        for s in 0..60 {
+            let r = reparto("Era de noche.\nMaría: ¿Quién está ahí?\nRosa: Soy yo.\nLa niña: Hola.", &HashMap::new(), s);
+            assert!(r.values().all(|v| v != "emily"), "{r:?}");
+            let r = reparto("Pedro: ¿Quién es?\nLa gringa: Me llamo Kate.\nPedro: Hola.\nLa gringa: ¡Hola!", &HashMap::new(), s);
+            assert_eq!(r["la gringa"], "emily");
         }
     }
     #[test]
