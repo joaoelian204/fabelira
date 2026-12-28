@@ -24,6 +24,12 @@ pub struct Memoria {
     pub emocion: Option<bool>,
     /// 0 sin subtitulos, 1 normales, 2 cortos.
     pub subtitulos: Option<i32>,
+    /// El idioma del guion elegido a mano. Vacio: lo reconoce el programa.
+    pub idioma: String,
+    /// El que tenia el guion al elegirlo.
+    pub idioma_visto: String,
+    /// En cual se escuchan las muestras de las voces.
+    pub idioma_voces: String,
     /// Direccion de la carpeta principal en Drive.
     pub raiz: String,
     pub correo: String,

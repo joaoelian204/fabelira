@@ -97,17 +97,16 @@ pub fn titulo(n: &str) -> String {
     let mut c = n.chars();
     c.next().map_or(String::new(), |x| x.to_uppercase().chain(c).collect())
 }
-/// «español, francés e inglés»
-pub fn juntos(l: &[&str]) -> String {
-    match l.split_last() {
-        None => String::new(),
-        Some((uno, [])) => uno.to_string(),
-        Some((ult, antes)) => format!("{} {} {ult}", antes.join(", "), if ult.starts_with('i') { "e" } else { "y" }),
-    }
-}
 /// El codigo que se eligio a mano. `None` es «Automático».
 pub fn elegido(id: &str) -> Option<&'static str> {
     IDIOMAS.iter().find(|(c, _)| *c == id).map(|(c, _)| *c)
+}
+
+/// Si el guion paso a otro idioma despues de elegir uno a mano, deja de valer la eleccion: se habria quedado puesta por olvido.
+/// `antes`: el que se reconocio al elegir. Con un par de palabras aun no se sabe.
+pub fn olvidado(elegido: &str, antes: &str, texto: &str) -> bool {
+    let ahora = principal(texto);
+    texto.trim().is_empty() || largo(texto) >= 40 && ahora != antes && ahora != elegido
 }
 
 /// Lo que dice el alfabeto. `None` si son letras latinas o no hay letras.
@@ -284,19 +283,6 @@ pub fn sola(t: &str, antes: &str) -> &'static str {
     elegido(cual(t, antes)).unwrap_or(antes)
 }
 
-/// Los idiomas de un guion, del que mas se habla al que menos.
-pub fn todos<'a>(textos: impl Iterator<Item = &'a str>, base: &'static str) -> Vec<&'static str> {
-    let mut v: Vec<(&'static str, usize)> = vec![];
-    for (id, x) in textos.flat_map(|t| separar(t, base)) {
-        match v.iter_mut().find(|(c, _)| *c == id) {
-            Some(u) => u.1 += largo(&x),
-            None => v.push((id, largo(&x))),
-        }
-    }
-    v.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
-    v.into_iter().map(|(c, _)| c).collect()
-}
-
 /// Lo que se tarda en decir, contado en letras del español: una china equivale a unas tres.
 pub fn largo(t: &str) -> usize {
     let peso = |c: char| match c as u32 {
@@ -398,15 +384,25 @@ mod pruebas {
             assert!(g[v[0].0.clone()].ends_with(t), "{:?}", &g[v[0].0.clone()]);
         }
         assert_eq!(nombre("pl"), "polaco");
-        assert_eq!(juntos(&["español", "ruso", "inglés"]), "español, ruso e inglés");
         assert_eq!(elegido("fr"), Some("fr"));
         assert_eq!(elegido(""), None);
         assert_eq!(sola("Never again.", "es"), "en");
         assert_eq!(sola("No.", "fr"), "fr");
         assert_eq!((largo("Hola, tú"), largo("你好")), (8, 6));
         let t = "Hola, ¿cómo estás? Esto es una prueba. I am very happy to see you here.";
-        assert_eq!(todos([t].into_iter(), "es"), ["es", "en"]);
         assert_eq!(frases(t, Some("de"), "es"), [("de", t.to_string())]);
+    }
+
+    #[test]
+    fn otro_guion_en_otro_idioma_suelta_el_elegido() {
+        let (es, en) =
+            ("Era de noche y nadie había vuelto a entrar en la casa.", "It was a dark night and nobody had come back to the house.");
+        assert!(olvidado("es", "es", en));
+        assert!(!olvidado("es", "es", es));
+        assert!(!olvidado("en", "es", en)); // se eligio antes de pegarlo
+        assert!(!olvidado("fr", "es", es)); // se eligio a proposito
+        assert!(!olvidado("es", "es", "Hello there."));
+        assert!(olvidado("es", "es", " "));
     }
 
     #[test]

@@ -1,6 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Tema } from "tema.slint";
-import { Icono, Panel, Pastilla } from "componentes.slint";
+import { Icono, Lista, Panel, Pastilla } from "componentes.slint";
 
 // genero: 0 no hace falta, 1 mujer, 2 hombre, 3 quiza mujer, 4 quiza hombre
 export struct Personaje { clave: string, nombre: string, voz: string, id: string, tono: color, genero: int }
@@ -153,6 +153,9 @@ export component PanelVoces inherits Panel {
     callback elegir-personaje(string);
     callback cambiar-genero(string, bool);
     callback oir(string);
+    in property <[string]> idiomas;
+    in property <int> idioma;
+    callback elegir-idioma(int);
 
     VerticalLayout {
         padding: 18px;
@@ -161,7 +164,7 @@ export component PanelVoces inherits Panel {
             spacing: 10px;
             Text { text: "Voces"; color: Tema.texto; font-size: 16px; font-weight: 700; vertical-alignment: center; }
             Text {
-                text: root.tipo == "" ? "" : root.tipo == "Historias" ? "Para una historia" : root.tipo == "Emotivo" ? "Parece emotivo" : root.tipo == "TikTok" ? "Parece de humor" : root.tipo == "Tutorial" ? "Parece un tutorial" : root.tipo == "Épico" ? "Parece épico" : "Parece de terror";
+                text: root.tipo == "" ? "" : root.tipo == "Historias" ? "Para una historia" : root.tipo == "Drama" ? "Parece un drama" : root.tipo == "Redes" ? "Parece para redes" : root.tipo == "Enseñar" ? "Parece para enseñar" : root.tipo == "Tráiler" ? "Parece un tráiler" : "Parece de terror";
                 color: Tema.suave;
                 font-size: 12px;
                 vertical-alignment: center;
@@ -193,10 +196,11 @@ export component PanelVoces inherits Panel {
         }
         HorizontalLayout {
             spacing: 6px;
-            alignment: start;
             Pastilla { texto: "Todas"; puesta: root.filtro == 0; pulsado => { root.filtro = 0; } }
             Pastilla { texto: "Mujer"; puesta: root.filtro == 1; pulsado => { root.filtro = 1; } }
             Pastilla { texto: "Hombre"; puesta: root.filtro == 2; pulsado => { root.filtro = 2; } }
+            Rectangle { horizontal-stretch: 1; }
+            Lista { dice: "Escuchar las voces en"; opciones: root.idiomas; puesta: root.idioma; elegir(i) => { root.elegir-idioma(i); } }
         }
         HorizontalLayout {
             alignment: space-between;

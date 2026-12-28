@@ -33,8 +33,8 @@ impl FichaVoz {
     pub fn ritmo(&self) -> (f64, f64) {
         match self.estilo.as_str() {
             "Terror" => (13.0, 0.7),
-            "Emotivo" | "Épico" => (13.5, 0.6),
-            "TikTok" => (16.0, 0.42),
+            "Drama" | "Tráiler" => (13.5, 0.6),
+            "Redes" => (16.0, 0.42),
             _ => (15.0, 0.42),
         }
     }
@@ -47,6 +47,8 @@ pub struct Frase {
     pub dice: String,
     pub quien: String,
     pub tono: Option<String>,
+    #[serde(default)]
+    pub idioma: String,
     #[serde(default)]
     pub fid: Option<f64>,
 }
@@ -87,6 +89,8 @@ pub struct App {
     /// Hay cambios en el borrador sin guardar.
     pub sucio: bool,
     /// El personaje al que se le esta eligiendo voz.
+    /// El guion al que ya se le miraron los idiomas.
+    pub visto: String,
     pub activo: String,
     /// La voz que tiene ahora cada personaje.
     pub reparto: HashMap<String, String>,

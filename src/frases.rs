@@ -1,7 +1,7 @@
 //! Las frases del ultimo guion: escucharlas sueltas y repetir solo la que no gusto.
 use crate::{
     estado::{Ap, Frase},
-    modelo, rutas, sonido, trabajo, FrasePuesta, Ventana,
+    idioma, modelo, rutas, sonido, trabajo, FrasePuesta, Ventana,
 };
 use serde_json::{json, Map, Value};
 use std::{fs, path::PathBuf};
@@ -67,7 +67,7 @@ pub fn repetir(a: &Ap, w: &Ventana, n: i32, texto: &str, tono: &str) {
     let j = json!({
         "carpeta": u["carpeta"], "voces": voces, "refs": refs, "partes": e["partes"],
         "completo": e["completo"], "subtitulos": e["subtitulos"],
-        "repetir": { "n": n, "parte": f.parte, "texto": texto, "tono": tono },
+        "repetir": { "n": n, "parte": f.parte, "texto": texto, "tono": tono, "idioma": idioma::sola(texto, &f.idioma) },
     });
     w.set_repitiendo(n);
     trabajo::enviar(a, w, &j, texto.chars().count() as f64, 1);

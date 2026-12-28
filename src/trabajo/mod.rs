@@ -3,7 +3,7 @@ mod pantalla;
 mod sucesos;
 use crate::{
     estado::{Ap, FichaVoz, Trabajo},
-    guion, puente, reparto, rutas, sonido,
+    guion, idioma, puente, reparto, rutas, sonido,
     tiempos::GENERANDO,
     Ventana,
 };
@@ -59,6 +59,7 @@ fn encargo(a: &Ap, w: &Ventana, g: &reparto::Guion) -> Option<Value> {
         voces.insert(v.id.clone(), ficha(v, con_emocion, &mut refs));
     }
     let nombre = |clave: &str| g.personajes.iter().find(|p| p.clave == clave).map_or("", |p| p.nombre.as_str());
+    let (fijo, base) = (idioma::elegido(&ap.mem.idioma), idioma::principal(&w.get_guion()));
     let ancho = g.partes.len().to_string().len().max(2);
     let lista: Vec<Value> = g
         .partes
@@ -67,7 +68,8 @@ fn encargo(a: &Ap, w: &Ventana, g: &reparto::Guion) -> Option<Value> {
         .map(|(i, p)| {
             let frases: Vec<Value> = p
                 .iter()
-                .map(|f| json!({ "texto": f.texto, "quien": nombre(&f.quien), "voz": ap.reparto[&f.quien], "tono": f.tono }))
+                .flat_map(|f| idioma::frases(&f.texto, fijo, base).into_iter().map(move |x| (f, x)))
+                .map(|(f, (id, t))| json!({ "texto": t, "quien": nombre(&f.quien), "voz": ap.reparto[&f.quien], "tono": f.tono, "idioma": id }))
                 .collect();
             let titulo = guion::titulo(p.first().map_or("", |f| &f.texto));
             json!({ "archivo": format!("{:0ancho$} - {titulo}", i + 1), "frases": frases })

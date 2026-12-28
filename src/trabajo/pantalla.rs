@@ -1,14 +1,17 @@
 //! Lo que se ve de un trabajo: que falta para generar, avance y tiempos.
 use crate::{
     estado::{Ap, App},
-    guion, reparto,
+    guion, idioma, reparto,
     tiempos::{self, aproximado, texto, FASES, GENERANDO},
-    Personaje, Ventana,
+    Personaje, Renglon, Ventana,
 };
 use slint::Model;
 
 /// Letras a partir de las que las voces dejan de moverse mientras se escribe.
 const FIJAS: f64 = 300.0;
+
+/// El color de cada personaje, por orden de aparicion: los mismos que en el movil.
+const COLORES: [&str; 6] = ["#ffc56b", "#ff9ab8", "#8fc7ff", "#8be0b4", "#c9a6ff", "#ffae94"];
 
 /// Quien habla en el guion y con que voz. Se rehace con cada cambio del texto.
 fn mostrar_reparto(a: &Ap, w: &Ventana, g: &reparto::Guion) {
@@ -30,14 +33,15 @@ fn mostrar_reparto(a: &Ap, w: &Ventana, g: &reparto::Guion) {
     let filas: Vec<Personaje> = g
         .personajes
         .iter()
-        .map(|p| {
+        .zip(COLORES.iter().cycle())
+        .map(|(p, tono)| {
             let v = ap.voces.iter().find(|v| Some(&v.id) == r.get(&p.clave));
             Personaje {
                 clave: p.clave.as_str().into(),
                 nombre: p.nombre.as_str().into(),
                 voz: v.map_or("", |v| &v.nombre).into(),
                 id: v.map_or("", |v| &v.id).into(),
-                tono: crate::color(v.map_or("", |v| &v.tono)),
+                tono: crate::color(tono),
                 genero: match ap.mem.mujeres.get(&p.clave).copied().or(p.mujer) {
                     None if p.clave == reparto::NARRADOR => 0,
                     None => 3 + i32::from(v.is_some_and(|v| !v.mujer)),
@@ -55,9 +59,64 @@ fn mostrar_reparto(a: &Ap, w: &Ventana, g: &reparto::Guion) {
     ap.reparto = r;
     drop(ap);
     // solo si cambio: rehacer la lista en cada tecla la haria parpadear
-    let antes = w.get_personajes();
-    if antes.row_count() != filas.len() || antes.iter().zip(&filas).any(|(x, y)| x != *y) {
+    if cambio(&w.get_personajes(), &filas) {
         w.set_personajes(crate::modelo(filas));
+    }
+}
+fn cambio<T: PartialEq + Clone + 'static>(antes: &slint::ModelRc<T>, ahora: &[T]) -> bool {
+    antes.row_count() != ahora.len() || antes.iter().zip(ahora).any(|(x, y)| x != *y)
+}
+
+/// El guion como lo entiende el programa: por partes, y cada frase con quien la dice. En rojo, lo que no se sabe leer.
+fn renglones(g: &reparto::Guion, raros: &[&str]) -> Vec<Renglon> {
+    let mut r = Vec::new();
+    for (i, parte) in g.partes.iter().enumerate() {
+        r.push(Renglon { parte: i as i32 + 1, ..Default::default() });
+        for f in parte {
+            let n = g.personajes.iter().position(|p| p.clave == f.quien).unwrap_or(0);
+            let tono = f.tono.filter(|t| *t != "normal").map(|t| if t == "timido" { ", tímido".into() } else { format!(", {t}") });
+            r.push(Renglon {
+                parte: 0,
+                quien: format!("{}{}", g.personajes.get(n).map_or("", |p| &p.nombre), tono.unwrap_or_default()).into(),
+                tono: crate::color(COLORES[n % COLORES.len()]),
+                raro: raros.iter().any(|x| f.texto.contains(x) || x.contains(f.texto.as_str())),
+                texto: f.texto.as_str().into(),
+            });
+        }
+    }
+    r
+}
+
+/// En que idioma esta el guion y que trozo no se sabe leer. Solo se mira cuando cambia el texto o la eleccion.
+fn mostrar_idiomas(a: &Ap, w: &Ventana, g: &reparto::Guion) {
+    let texto = w.get_guion();
+    let visto = format!("{}{texto}", w.get_idioma());
+    if std::mem::replace(&mut a.borrow_mut().visto, visto.clone()) == visto {
+        return;
+    }
+    let ahora = idioma::principal(&texto);
+    if w.get_idioma() != 0 {
+        let mem = &mut a.borrow_mut().mem;
+        if idioma::olvidado(&mem.idioma, &mem.idioma_visto, &texto) {
+            mem.idioma.clear();
+            w.set_idioma(0);
+        } else if ahora == mem.idioma {
+            mem.idioma_visto = ahora.into();
+        }
+    }
+    let auto = w.get_idioma() == 0;
+    w.set_idioma_visto(if auto && !g.partes.is_empty() { idioma::titulo(idioma::nombre(ahora)) } else { String::new() }.into());
+    let raros = if auto { idioma::extranos(&texto) } else { vec![] };
+    let (trozo, cual) = raros.first().map_or((0..0, ""), |(r, c)| (r.clone(), idioma::nombre(c)));
+    w.set_raro(texto[trozo.clone()].split_whitespace().collect::<Vec<_>>().join(" ").into());
+    w.set_raro_idioma(cual.into());
+    w.set_raros(raros.len() as i32);
+    w.set_raro_desde(trozo.start as i32);
+    w.set_raro_hasta(trozo.end as i32);
+    let raros: Vec<&str> = raros.iter().map(|(r, _)| texto[r.clone()].trim()).filter(|x| !x.is_empty()).collect();
+    let filas = renglones(g, &raros);
+    if cambio(&w.get_renglones(), &filas) {
+        w.set_renglones(crate::modelo(filas));
     }
 }
 
@@ -65,6 +124,7 @@ fn mostrar_reparto(a: &Ap, w: &Ventana, g: &reparto::Guion) {
 pub fn revisar(a: &Ap, w: &Ventana) {
     let g = reparto::leer(&w.get_guion());
     mostrar_reparto(a, w, &g);
+    mostrar_idiomas(a, w, &g);
     let ap = a.borrow();
     let partes = &g.partes;
     let letras = g.letras();

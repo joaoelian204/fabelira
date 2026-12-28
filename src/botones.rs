@@ -28,6 +28,20 @@ pub fn conectar(a: &Ap, w: &Ventana) {
     });
     al!(on_abrir_txt, |_a, _w| editor::abrir_txt());
     al!(on_oir, |a, w, id| sonido::oir(a, w, &id));
+    al!(on_elegir_idioma, |a, w, n| {
+        let mem = &mut a.borrow_mut().mem;
+        mem.idioma = crate::idioma::IDIOMAS.get(n as usize - 1).map_or("", |(c, _)| c).into();
+        mem.idioma_visto = crate::idioma::principal(&w.get_guion()).into();
+        w.set_idioma(n);
+        trabajo::revisar(a, w);
+        trabajo::recordar(a, w);
+    });
+    al!(on_elegir_idioma_voces, |a, w, n| {
+        a.borrow_mut().mem.idioma_voces = crate::idioma::IDIOMAS[n as usize].0.into();
+        w.set_idioma_voces(n);
+        sonido::parar(a, w);
+        trabajo::recordar(a, w);
+    });
     al!(on_elegir_voz, |a, w, id| {
         {
             let ap = &mut *a.borrow_mut();
