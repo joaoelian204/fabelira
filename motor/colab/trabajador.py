@@ -3,6 +3,7 @@ y los sube a Drive. Va contando como va en estado.json. De cada frase crea dos t
 y entrega solo la mejor: la que dice bien el texto, suena como la voz elegida y lleva un ritmo normal.
 Cada frase lleva su voz y su emocion, y de lo que se escucho salen los tiempos de los subtitulos."""
 
+import copy
 import difflib
 import json
 import os
@@ -14,6 +15,7 @@ import traceback
 
 import director
 from audio import acorta, afinar, mover, silencios, volumen
+from identidad import SUYA, propia
 from montaje import guardar_frases, leer_frases, montar, unir
 from subida import subir
 from subtitulos import srt, tiempos
@@ -120,12 +122,14 @@ def main():
         return w, a
 
     def huella(x, sr):
-        return M.create_voice_clone_prompt(ref_audio=(x, sr), x_vector_only_mode=True)[0].ref_spk_embedding.float().flatten()
+        return propia(
+            M.create_voice_clone_prompt(ref_audio=(x, sr), x_vector_only_mode=True)[0].ref_spk_embedding.float().flatten().cpu().numpy()
+        )
 
     def parecido(w, sr, k):  # cuanto suena a la voz elegida (1 = identica)
         if len(w) < sr // 2:
             return 0.0
-        return float(torch.nn.functional.cosine_similarity(huella(w, sr), huellas[k], dim=0))
+        return float(huella(w, sr) @ huellas[k])
 
     def ffmpeg(*a, entra=None):
         return subprocess.run(["ffmpeg", "-y", "-v", "error", *a], input=entra, check=True, capture_output=True).stdout
@@ -157,12 +161,16 @@ def main():
         return L
 
     def referencia(J, voz, tono):
-        """La grabacion que imita: la de la emocion pedida o, si esa voz no la tiene, la de siempre."""
+        """La grabacion que imita: la de la emocion pedida o, si esa voz no la tiene, la de siempre.
+        De la emocion toma como se dice; quien lo dice sale siempre de la grabacion normal, para que no parezca otra persona."""
         v = J["voces"][voz]
         g = v.get("tonos", {}).get(tono) or v
         for x in (v, g):
             if x["ref"] not in refs:
-                refs[x["ref"]] = M.create_voice_clone_prompt(ref_audio=B + "/" + x["ref"], ref_text=x["texto"])[0]
+                p = copy.copy(M.create_voice_clone_prompt(ref_audio=B + "/" + x["ref"], ref_text=x["texto"])[0])
+                if x is not v:
+                    p.ref_spk_embedding = refs[v["ref"]].ref_spk_embedding
+                refs[x["ref"]] = p
         if voz not in huellas:
             huellas[voz] = huella(*sf.read(B + "/" + v["ref"], dtype="float32"))
         return refs[g["ref"]]
@@ -205,7 +213,12 @@ def main():
                             "oidas": [(p, pasa(x), pasa(y)) for p, x, y in ps],
                         }
                     )
-                falta = [f for f in falta if max(t["f"] for t in T[id(f)]) < (1.0 if len(palabras(f["texto"])) < 6 else 0.95)]
+
+                def sirve(t, f):  # dice el texto y suena al personaje; en una frase muy corta no se puede saber quien es
+                    bien = t["f"] >= (1.0 if len(palabras(f["texto"])) < 6 else 0.95)
+                    return bien and (t["voz"] >= SUYA or len(t["w"]) < 1.5 * sr or vez > 0)
+
+                falta = [f for f in falta if not any(sirve(t, f) for t in T[id(f)])]
                 print(f"lote {a} vez {vez}: {len(pide)} tomas, repetir {len(falta)}, {time.time() - t0:.0f} s", flush=True)
                 if not falta:
                     break
@@ -215,7 +228,11 @@ def main():
 
                 def nota(t, normal=normal):
                     return (
-                        4 * min(t["f"], 1) + t["voz"] - 0.8 * abs(float(np.log(t["vel"] / normal))) - 0.15 * min(t["lentas"], 2) - t["roto"]
+                        4 * min(t["f"], 1)
+                        + 2 * t["voz"]
+                        - 0.8 * abs(float(np.log(t["vel"] / normal)))
+                        - 0.15 * min(t["lentas"], 2)
+                        - t["roto"]
                     )
 
                 g = max(T[id(f)], key=nota)
