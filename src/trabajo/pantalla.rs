@@ -7,12 +7,23 @@ use crate::{
 };
 use slint::Model;
 
+/// Letras a partir de las que las voces dejan de moverse mientras se escribe.
+const FIJAS: f64 = 300.0;
+
 /// Quien habla en el guion y con que voz. Se rehace con cada cambio del texto.
 fn mostrar_reparto(a: &Ap, w: &Ventana, g: &reparto::Guion) {
     let texto = w.get_guion();
     let estilo = reparto::estilo(&texto);
     let mut ap = a.borrow_mut();
-    let r = reparto::repartir(g, estilo, &ap.voces, &ap.mem.reparto, &ap.mem.mujeres);
+    if !reparto::misma_historia(&ap.mem.historia, &texto) {
+        ap.mem.otra_historia();
+    }
+    let r = reparto::repartir(g, estilo, &ap.voces, &ap.mem.reparto, &ap.mem.mujeres, ap.mem.semilla);
+    // con un parrafo ya se sabe de que va: desde aqui cada personaje se queda con su voz
+    if g.letras() >= FIJAS && reparto::se_puede_comparar(&texto) {
+        ap.mem.reparto.extend(r.clone());
+        ap.mem.historia = texto.to_string();
+    }
     if !g.personajes.iter().any(|p| p.clave == ap.activo) {
         ap.activo = g.personajes.first().map_or(reparto::NARRADOR, |p| &p.clave).into();
     }

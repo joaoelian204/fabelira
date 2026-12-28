@@ -13,10 +13,14 @@ pub struct Memoria {
     pub guion: String,
     pub voz: String,
     pub completo: Option<bool>,
-    /// Voces elegidas a mano para cada personaje; a los demas se las pone el programa.
+    /// La voz de cada personaje: las elegidas a mano y, cuando ya hay historia, tambien las que puso el programa.
     pub reparto: HashMap<String, String>,
     /// Si es mujer, cuando se corrigio a mano.
     pub mujeres: HashMap<String, bool>,
+    /// Cambia con cada historia: hace que no salgan siempre las mismas voces.
+    pub semilla: u64,
+    /// El guion al que pertenecen esas voces.
+    pub historia: String,
     pub emocion: Option<bool>,
     /// 0 sin subtitulos, 1 normales, 2 cortos.
     pub subtitulos: Option<i32>,
@@ -41,6 +45,14 @@ impl Memoria {
             m.reparto.entry(crate::reparto::NARRADOR.into()).or_insert(voz);
         }
         m
+    }
+    /// La siguiente historia empieza con su propio reparto.
+    pub fn otra_historia(&mut self) {
+        self.reparto.clear();
+        self.mujeres.clear();
+        self.historia.clear();
+        let ya = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+        self.semilla = crate::reparto::semilla(&ya.as_nanos().to_string());
     }
     pub fn guardar(&self) {
         let ruta = datos().join("memoria.json");

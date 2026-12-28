@@ -95,6 +95,11 @@ pub fn generar(a: &Ap, w: &Ventana) {
     if a.borrow().trabajo.is_some() || !w.get_puede() || w.get_sincro() != 2 {
         return;
     }
+    {
+        let ap = &mut *a.borrow_mut(); // tambien en un guion corto: lo que ya sono no cambia de voz
+        ap.mem.reparto.extend(ap.reparto.clone());
+        ap.mem.historia = w.get_guion().into();
+    }
     recordar(a, w);
     sonido::parar(a, w);
     w.set_repitiendo(-1);

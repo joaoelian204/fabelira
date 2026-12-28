@@ -22,11 +22,7 @@ pub fn conectar(a: &Ap, w: &Ventana) {
     al!(on_vaciar, |a, w| {
         w.set_guion("".into());
         w.set_nombre("".into());
-        {
-            let m = &mut a.borrow_mut().mem; // el siguiente guion empieza con su propio reparto
-            m.reparto.clear();
-            m.mujeres.clear();
-        }
+        a.borrow_mut().mem.otra_historia();
         trabajo::revisar(a, w);
         trabajo::recordar(a, w);
     });
@@ -36,6 +32,8 @@ pub fn conectar(a: &Ap, w: &Ventana) {
         {
             let ap = &mut *a.borrow_mut();
             let quien = if ap.activo.is_empty() { crate::reparto::NARRADOR.into() } else { ap.activo.clone() };
+            let puestas = ap.reparto.clone(); // cambiar la voz de uno no mueve la de los demas
+            ap.mem.reparto.extend(puestas);
             ap.mem.reparto.insert(quien, id.into());
             ap.sucio = true;
         }
@@ -49,6 +47,8 @@ pub fn conectar(a: &Ap, w: &Ventana) {
         {
             let ap = &mut *a.borrow_mut();
             ap.mem.mujeres.insert(clave.to_string(), mujer);
+            let puestas = ap.reparto.clone();
+            ap.mem.reparto.extend(puestas);
             ap.mem.reparto.remove(clave.as_str()); // la voz de antes ya no le va
             ap.activo = clave.into();
             ap.sucio = true;
