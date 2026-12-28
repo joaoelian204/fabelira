@@ -1,0 +1,19 @@
+# Las mismas reglas que el escritorio (../../deny.toml), para los procesadores de los teléfonos.
+[graph]
+targets = ["aarch64-linux-android", "armv7-linux-androideabi"]
+
+[advisories]
+yanked = "deny"
+unmaintained = "workspace"
+
+[licenses]
+# CDLA-Permissive-2.0 es la de los certificados de Mozilla con los que se comprueba la conexión con Google
+allow = ["MIT", "Apache-2.0", "BSD-3-Clause", "ISC", "Unicode-3.0", "Unlicense", "CDLA-Permissive-2.0"]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

@@ -1,0 +1,33 @@
+[package]
+name = "fabelira-nucleo"
+version = "0.2.0"
+edition = "2021"
+description = "La parte de Fabelira que habla con Google Colab y Google Drive, sin ventana"
+license = "MIT"
+publish = false
+
+[lib]
+name = "fabelira_nucleo"
+crate-type = ["cdylib", "rlib"]
+# Los archivos que comparte con el escritorio ya se prueban allí
+test = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.23"
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+tungstenite = { version = "0.30", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.22"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# Aparte del escritorio a propósito: compilar uno no cambia nada del otro
+[workspace]
