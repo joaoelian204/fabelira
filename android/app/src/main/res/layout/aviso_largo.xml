@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <TextView android:id="@+id/titulo" style="@android:style/TextAppearance.Material.Notification.Title"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" />
+    <TextView android:id="@+id/falta" style="@android:style/TextAppearance.Material.Notification"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" />
+    <ImageView android:id="@+id/onda" android:layout_width="match_parent" android:layout_height="40dp"
+        android:layout_marginTop="4dp" android:importantForAccessibility="no" android:scaleType="fitXY" />
+</LinearLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El logo sin fondo: en la barra de estado Android solo admite un color -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="432" android:viewportHeight="432">
+    <group android:translateX="-40" android:translateY="-46">
+        <path android:fillColor="#FFF" android:pathData="M193,204a20,20 0 0,1 20,20v72a20,20 0 0,1 -40,0v-72a20,20 0 0,1 20,-20z M256,120a20,20 0 0,1 20,20v186a20,20 0 0,1 -40,0v-186a20,20 0 0,1 20,-20z M319,204a20,20 0 0,1 20,20v72a20,20 0 0,1 -40,0v-72a20,20 0 0,1 20,-20z" />
+        <path android:strokeColor="#FFF" android:strokeWidth="36" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M92,134C112,100 160,112 156,156C152,196 104,226 104,288C104,364 172,410 256,410C340,410 408,364 408,288C408,226 360,196 356,156C352,112 400,100 420,134" />
+    </group>
+</vector>
