@@ -24,6 +24,7 @@ PARTES = (
     "bajar.py",
     "director.py",
     "identidad.py",
+    "idiomas.py",
     "montaje.py",
     "preparar.sh",
     "subida.py",

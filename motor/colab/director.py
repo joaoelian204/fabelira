@@ -5,9 +5,9 @@ import re
 
 TONOS = ("normal", "alegre", "triste", "enojado", "miedo")
 # en un guion de risa o en un tutorial, una voz triste o furiosa queda fuera de lugar
-VALEN = {"TikTok": ("normal", "alegre"), "Tutorial": ("normal",)}
+VALEN = {"Redes": ("normal", "alegre"), "Enseñar": ("normal",)}
 VENTANA = 20
-PIDE = """Eres director de doblaje. Te doy un guion en español, con una frase numerada por línea. Decide con qué emoción debe leer cada \
+PIDE = """Eres director de doblaje. Te doy un guion, con una frase numerada por línea. Puede estar en cualquier idioma, o en varios. Decide con qué emoción debe leer cada \
 frase el actor de voz, según lo que siente quien habla y el momento de la historia:
 normal = narrar o informar con calma, sin emoción fuerte
 alegre = alegría, humor, entusiasmo, cariño
