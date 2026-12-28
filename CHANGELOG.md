@@ -4,6 +4,10 @@ Lo que cambia en cada versión, contado para quien usa Fabelira. Los números si
 
 ## [Sin publicar]
 
+- **Voces distintas en cada historia.** Fabelira mira de qué trata el guion y cómo es cada personaje (la abuela, el rey, la niña) y elige voces que le vayan bien. Puedes cambiarlas cuando quieras.
+- **Cada personaje conserva su voz.** Corregir el guion, añadir a alguien o cambiar la voz de otro ya no mueve la suya.
+- **La voz ya no parece de otra persona al cambiar de emoción.** Si una toma no suena al personaje, se repite sola.
+
 ## [1.4.0] - 2026-12-28
 
 - **Fabelira llega a Android.** Trae tu guion, elige las voces y escucha los audios desde tu teléfono. Después de la primera descarga, se actualiza desde la propia app.
