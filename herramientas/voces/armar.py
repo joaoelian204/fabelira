@@ -27,7 +27,7 @@ R = {
     "victor": "mayor fuerte",
     "kira": "mayor fuerte",
 }
-T = {"Terror": "#c9a3f5", "Historias": "#ffd479", "TikTok": "#ff9ecb", "Tutorial": "#8fd3ff", "Emotivo": "#ffb59e", "Épico": "#a5e39a"}
+T = {"Terror": "#c9a3f5", "Historias": "#ffd479", "Redes": "#ff9ecb", "Enseñar": "#8fd3ff", "Drama": "#ffb59e", "Tráiler": "#a5e39a"}
 
 
 def tonos(i):

@@ -98,7 +98,7 @@
  {
   "id": "leo",
   "nombre": "Leo",
-  "estilo": "TikTok",
+  "estilo": "Redes",
   "detalle": "Joven y con mucha energía",
   "mujer": false,
   "rasgos": "joven alegre",
@@ -114,7 +114,7 @@
  {
   "id": "thiago",
   "nombre": "Thiago",
-  "estilo": "TikTok",
+  "estilo": "Redes",
   "detalle": "Relajado y con humor",
   "mujer": false,
   "rasgos": "joven alegre",
@@ -130,7 +130,7 @@
  {
   "id": "mia",
   "nombre": "Mía",
-  "estilo": "TikTok",
+  "estilo": "Redes",
   "detalle": "Juvenil y muy alegre",
   "mujer": true,
   "rasgos": "joven alegre",
@@ -146,7 +146,7 @@
  {
   "id": "zoe",
   "nombre": "Zoe",
-  "estilo": "TikTok",
+  "estilo": "Redes",
   "detalle": "Pícara, de chisme",
   "mujer": true,
   "rasgos": "joven alegre misterioso",
@@ -162,7 +162,7 @@
  {
   "id": "marco",
   "nombre": "Marco",
-  "estilo": "Tutorial",
+  "estilo": "Enseñar",
   "detalle": "Claro y amable",
   "mujer": false,
   "rasgos": "amable alegre",
@@ -178,7 +178,7 @@
  {
   "id": "sara",
   "nombre": "Sara",
-  "estilo": "Tutorial",
+  "estilo": "Enseñar",
   "detalle": "Cercana y clara",
   "mujer": true,
   "rasgos": "joven amable",
@@ -194,7 +194,7 @@
  {
   "id": "gael",
   "nombre": "Gael",
-  "estilo": "Emotivo",
+  "estilo": "Drama",
   "detalle": "Cálido y profundo",
   "mujer": false,
   "rasgos": "suave amable",
@@ -210,7 +210,7 @@
  {
   "id": "emma",
   "nombre": "Emma",
-  "estilo": "Emotivo",
+  "estilo": "Drama",
   "detalle": "Dulce y conmovedora",
   "mujer": true,
   "rasgos": "suave amable mayor",
@@ -226,7 +226,7 @@
  {
   "id": "victor",
   "nombre": "Víctor",
-  "estilo": "Épico",
+  "estilo": "Tráiler",
   "detalle": "Potente, de tráiler",
   "mujer": false,
   "rasgos": "mayor fuerte",
@@ -242,7 +242,7 @@
  {
   "id": "kira",
   "nombre": "Kira",
-  "estilo": "Épico",
+  "estilo": "Tráiler",
   "detalle": "Firme e intensa",
   "mujer": true,
   "rasgos": "mayor fuerte",
