@@ -9,6 +9,7 @@ object Nucleo {
     @JvmStatic external fun borrar(carpeta: String): String
     @JvmStatic external fun abrir(datos: ByteArray, md: Boolean): String
     @JvmStatic external fun leer(j: String): String
+    @JvmStatic external fun raros(j: String): String
     @JvmStatic external fun preparar(emocion: Boolean): String
     @JvmStatic external fun hacer(pide: String, carpeta: String): String
     @JvmStatic external fun aviso(): String

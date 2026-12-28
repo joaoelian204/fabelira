@@ -11,6 +11,9 @@ pub mod trabajo;
 #[path = "../../../src/guion.rs"]
 pub mod guion;
 #[allow(dead_code)]
+#[path = "../../../src/idioma.rs"]
+pub mod idioma;
+#[allow(dead_code)]
 #[path = "../../../src/reparto.rs"]
 pub mod reparto;
 pub mod estado {

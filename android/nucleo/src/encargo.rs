@@ -1,6 +1,6 @@
 //! Del guion a lo que hay que mandarle a la máquina. Es lo mismo que hace el escritorio en `src/trabajo/mod.rs`.
 
-use crate::{guion, reparto};
+use crate::{guion, idioma, reparto};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
@@ -29,8 +29,8 @@ impl FichaVoz {
     fn ritmo(&self) -> (f64, f64) {
         match self.estilo.as_str() {
             "Terror" => (13.0, 0.7),
-            "Emotivo" | "Épico" => (13.5, 0.6),
-            "TikTok" => (16.0, 0.42),
+            "Drama" | "Tráiler" => (13.5, 0.6),
+            "Redes" => (16.0, 0.42),
             _ => (15.0, 0.42),
         }
     }
@@ -154,7 +154,7 @@ const ARCHIVOS: usize = 30;
 pub const TANDAS: usize = 8;
 
 fn largo(p: &[reparto::Frag]) -> usize {
-    p.iter().map(|f| f.texto.chars().count()).sum()
+    p.iter().map(|f| idioma::largo(&f.texto)).sum()
 }
 
 /// Un capítulo sin líneas en blanco sería un solo audio de horas: se corta al acabar una frase.
@@ -165,17 +165,17 @@ fn cortar(p: Vec<reparto::Frag>) -> Vec<Vec<reparto::Frag>> {
     let (mut sal, mut va, mut n) = (vec![], Vec::<reparto::Frag>::new(), 0);
     for f in p {
         let mut nueva = true;
-        for t in f.texto.split_inclusive(' ').fold(vec![String::new()], |mut v, x| {
+        for t in f.texto.split_inclusive([' ', '。', '！', '？']).fold(vec![String::new()], |mut v, x| {
             let u = v.last_mut().expect("nunca vacía");
             // al acabar una frase o, si no hay puntos, antes de pasarse
-            if u.trim_end().ends_with(['.', '!', '?', '…']) && u.len() > 200 || u.len() + x.len() > LETRAS {
+            if u.trim_end().ends_with(['.', '!', '?', '…', '。', '！', '？']) && u.len() > 200 || u.len() + x.len() > LETRAS {
                 v.push(x.into());
             } else {
                 u.push_str(x);
             }
             v
         }) {
-            let k = t.chars().count();
+            let k = idioma::largo(&t);
             if n + k > LETRAS && !va.is_empty() {
                 sal.push(std::mem::take(&mut va));
                 (n, nueva) = (0, true);
@@ -208,6 +208,12 @@ fn elegidas(j: &Value) -> HashMap<String, String> {
     j["voces"].as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.into()))).collect()
 }
 
+/// Lo que las voces no saben leer: dónde empieza y acaba, contado como lo cuenta Android, y en qué idioma está.
+pub fn raros(texto: &str) -> Vec<Value> {
+    let en = |i: usize| texto[..i].encode_utf16().count();
+    idioma::extranos(texto).into_iter().map(|(r, c)| json!([en(r.start), en(r.end), idioma::nombre(c)])).collect()
+}
+
 /// Quién habla, qué dice y con qué voz. `j`: `texto`, `voces` (las que ya tiene cada uno) y `antes`, el guion que había.
 pub fn leer(j: &Value) -> Value {
     let texto = j["texto"].as_str().unwrap_or("");
@@ -221,6 +227,8 @@ pub fn leer(j: &Value) -> Value {
         "partes": g.partes.iter().map(|p| {
             p.iter().map(|f| json!({ "quien": cual(&f.quien), "tono": f.tono, "texto": f.texto })).collect::<Vec<_>>()
         }).collect::<Vec<_>>(),
+        "idiomas": idioma::todos(g.partes.iter().flatten().map(|f| f.texto.as_str()), idioma::principal(texto)),
+        "raros": raros(texto),
         "tandas": tandas(&g.partes.iter().map(|p| largo(p)).collect::<Vec<_>>()).iter().map(|(r, l)| json!([r.len(), l])).collect::<Vec<_>>(),
         "nombre": guion::titulo(g.partes.first().and_then(|p| p.first()).map_or("", |f| &f.texto)),
     })
@@ -245,14 +253,18 @@ pub fn armar(j: &Value) -> Value {
         }
     }
     let nombre = |c: &str| g.personajes.iter().find(|p| p.clave == c).map_or("", |p| p.nombre.as_str());
+    let (fijo, base) = (idioma::elegido(j["idioma"].as_str().unwrap_or("")), idioma::principal(texto));
     let ancho = g.partes.len().to_string().len().max(2);
     let partes: Vec<Value> = g
         .partes
         .iter()
         .enumerate()
         .map(|(i, p)| {
-            let frases: Vec<Value> =
-                p.iter().map(|f| json!({ "texto": f.texto, "quien": nombre(&f.quien), "voz": r[&f.quien], "tono": f.tono })).collect();
+            let frases: Vec<Value> = p
+                .iter()
+                .flat_map(|f| idioma::frases(&f.texto, fijo, base).into_iter().map(move |x| (f, x)))
+                .map(|(f, (id, t))| json!({ "texto": t, "quien": nombre(&f.quien), "voz": r[&f.quien], "tono": f.tono, "idioma": id }))
+                .collect();
             json!({ "archivo": format!("{:0ancho$} - {}", i + 1, guion::titulo(p.first().map_or("", |f| &f.texto))), "frases": frases })
         })
         .collect();

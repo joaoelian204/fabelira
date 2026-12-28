@@ -6,6 +6,14 @@ import kotlin.math.ceil
 val TONOS = listOf("normal", "alegre", "triste", "enojado", "miedo", "timido")
 /** Cómo se escribe cada emoción en pantalla. */
 fun tonoEscrito(t: String) = if (t == "timido") "tímido" else t
+/** Los que saben hablar las voces, con el código que usa el motor. */
+val IDIOMAS = listOf(
+    "es" to "Español", "en" to "Inglés", "pt" to "Portugués", "fr" to "Francés", "it" to "Italiano",
+    "de" to "Alemán", "ru" to "Ruso", "zh" to "Chino", "ja" to "Japonés", "ko" to "Coreano",
+)
+fun idiomaEscrito(id: String) = IDIOMAS.firstOrNull { it.first == id }?.second.orEmpty()
+/** «español, francés e inglés» */
+fun juntos(l: List<String>) = (if (l.size < 2) l.joinToString("") else l.dropLast(1).joinToString(", ") + (if (l.last().startsWith("I", true)) " e " else " y ") + l.last()).lowercase()
 /** 0:42, 12:05 */
 fun reloj(s: Float) = "%d:%02d".format(s.toInt() / 60, s.toInt() % 60)
 
@@ -32,6 +40,7 @@ class Pregunta(val titulo: String, val texto: String, val extra: String = "", va
 val PREGUNTAS = listOf(
     Pregunta("¿Cómo preparo el guion?", "Con una voz: escribe o pega el texto normal, como un cuento o un capítulo.\n\nCon varias voces: en cada línea pon quién habla, dos puntos y lo que dice. La emoción o el gesto van entre paréntesis: (triste), (se sonroja), (suspira).\n\nEn las dos, una línea en blanco empieza otra parte, y cada parte es un audio.", "Narrador: La luz se apagó.\nCarla (miedo): ¿Quién está ahí?", "ejemplo"),
     Pregunta("¿Cómo se lo pido a una IA?", "Copia este mensaje, pégalo en tu IA y cambia el tema. Guarda la respuesta como TXT o MD.", PIDE_IA, "copiar"),
+    Pregunta("¿En qué idiomas puedo escribir?", "En ${juntos(IDIOMAS.map { it.second })}. La app reconoce el idioma de cada frase, así que un guion puede mezclar varios.\n\nSi una parte está en un idioma que las voces no saben leer, se marca en rojo. En Ajustes puedes elegir tú el idioma de todo el guion."),
     Pregunta("¿Cómo cambio una voz?", "Arriba del guion están tus voces. Toca una, escucha las opciones y elige la que más te guste."),
     Pregunta("¿Es gratis?", "Sí. Fabelira no cobra, no tiene anuncios y su código es público. Las voces se crean con Google Colab, que tiene un uso gratuito con tu propia cuenta."),
     Pregunta("¿Qué límites tiene?", "Los pone Google, no Fabelira. Presta sus máquinas gratis cuando hay disponibles y con un tope de uso que cambia y que no publica. Si llegas a ese tope, hay que esperar unas horas o volver otro día. Tu guion queda guardado."),

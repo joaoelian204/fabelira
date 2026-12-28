@@ -96,13 +96,13 @@ androidComponents {
         val nombre = v.name.replaceFirstChar { it.uppercase() }
         val nucleo = tasks.register<CompilaNucleo>("compilaNucleo$nombre") {
             carpeta = rootProject.layout.projectDirectory.dir("nucleo")
-            fuentes.from(rootProject.fileTree("nucleo") { include("src/**", "Cargo.toml", "Cargo.lock") }, rootProject.fileTree("../motor/colab") { include("*.py", "*.sh") }, rootProject.files("../src/guion.rs", "../src/reparto.rs", "../recursos/voces.json"))
+            fuentes.from(rootProject.fileTree("nucleo") { include("src/**", "Cargo.toml", "Cargo.lock") }, rootProject.fileTree("../motor/colab") { include("*.py", "*.sh") }, rootProject.files("../src/guion.rs", "../src/idioma.rs", "../src/reparto.rs", "../recursos/voces.json"))
             // x86_64 solo hace falta en el teléfono virtual
             procesadores = if (v.buildType == "release") listOf("arm64-v8a", "armeabi-v7a") else listOf("arm64-v8a", "x86_64")
         }
         v.sources.jniLibs?.addGeneratedSourceDirectory(nucleo, CompilaNucleo::salida)
         val voces = tasks.register<CopiaVoces>("copiaVoces$nombre") {
-            archivos.from(rootProject.file("../recursos/voces.json"), rootProject.fileTree("../recursos/voces"))
+            archivos.from(rootProject.file("../recursos/voces.json"), rootProject.fileTree("../recursos/voces"), rootProject.fileTree("../recursos/muestras"))
         }
         v.sources.assets?.addGeneratedSourceDirectory(voces, CopiaVoces::salida)
     }

@@ -156,7 +156,8 @@ object Sonido {
         soltar = { a.abandonAudioFocusRequest(pide) }
     }
 
-    fun voz(c: Context, voz: String) = toca(c, "voz-$voz", {}) { c.assets.openFd("$voz.wav").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) } }
+    /** La misma muestra que en las computadoras y en la página web, en el idioma elegido. */
+    fun voz(c: Context, voz: String) = toca(c, "voz-$voz", {}) { c.assets.openFd("$voz-${Modelo.idiomaVoces}.ogg").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) } }
 
     fun archivo(c: Context, id: String, ruta: String, mal: () -> Unit) = toca(c, id, mal) { setDataSource(ruta) }
 
