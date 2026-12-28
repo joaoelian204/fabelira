@@ -77,4 +77,4 @@ Si rompe algo que ya funcionaba, lleva `!`: `feat(motor)!: cambia el formato de 
 2. Prepara el número: `bash herramientas/version.sh 1.1.0`.
 3. Abre el pull request y únelo cuando todo esté en verde.
 
-Al llegar a `main`, GitHub crea el paquete, lo prueba, lo firma y lo publica. A quienes ya usan Fabelira les aparece **Actualizar**. Si no cambias el número, el cambio se une pero no se publica nada.
+Al llegar a `main`, GitHub crea los paquetes de Linux, Windows y Android con el mismo número, los prueba, firma el APK y publica todo junto. A quienes ya usan Fabelira les aparece **Actualizar**. Si no cambias el número, el cambio se une pero no se publica nada.

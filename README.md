@@ -7,7 +7,7 @@
 **Escribe un guion, dale una voz a cada personaje y recibe los audios en tu Google Drive.**
 
 Narraciones en español con emoción, para videos de TikTok, terror, historias y tutoriales.<br>
-Las voces se crean en Google Colab: tu computadora solo muestra la ventana.
+Las voces se crean en Google Colab: tu computadora o tu teléfono solo muestra la aplicación.
 
 <a href="../../releases/latest/download/Fabelira-x86_64.exe"><img src="docs/botones/windows.svg" width="300" alt="Descargar para Windows"></a>
 &nbsp;
@@ -51,13 +51,14 @@ Las voces se crean en Google Colab: tu computadora solo muestra la ventana.
 | Tu sistema | Descarga | Cómo se abre |
 |---|---|---|
 | **Windows** 10 u 11 | [`Fabelira-x86_64.exe`](../../releases/latest/download/Fabelira-x86_64.exe) | Doble clic y sigue el instalador. No pide permisos de administrador. |
+| **Android** 8 o posterior | [`Fabelira-android.apk`](../../releases/latest/download/Fabelira-android.apk) | Abre el archivo y permite que tu navegador instale aplicaciones. Solo la primera vez. |
 | **Linux** | [`Fabelira-x86_64.AppImage`](../../releases/latest/download/Fabelira-x86_64.AppImage) | Clic derecho → Propiedades → Permisos → *Es ejecutable*, y luego doble clic. Se añade solo al menú. |
 
 Las versiones anteriores y las huellas de cada archivo están en [Releases](../../releases).
 
 Después, inicia sesión con Google. No hay que instalar nada más.
 
-**Necesitas** un equipo de 64 bits y una cuenta de Google. En Linux, además, Ubuntu 20.04 o posterior (o equivalente) y un escritorio con cartera de contraseñas (KWallet o GNOME Keyring).
+**Necesitas** un teléfono con Android o un equipo de 64 bits y una cuenta de Google. En Linux, además, Ubuntu 20.04 o posterior (o equivalente) y un escritorio con cartera de contraseñas (KWallet o GNOME Keyring).
 
 > [!IMPORTANT]
 > **Windows mostrará «editor desconocido»** porque el instalador todavía no está firmado. Si lo descargaste desde esta página, pulsa **Más información → Ejecutar de todas formas**. En algunos Windows 11, el Control inteligente de aplicaciones puede bloquearlo.
@@ -72,6 +73,8 @@ Después, inicia sesión con Google. No hay que instalar nada más.
 ### Actualizar
 
 Cuando haya una versión nueva aparecerá el botón **Actualizar**. Descarga el archivo, comprueba que esté completo y solo entonces cambia el anterior. Tu guion y tu sesión se conservan.
+
+En Android, la primera vez el teléfono pregunta si Fabelira puede instalar aplicaciones: es para que se actualice a sí misma. Después ya no hace falta bajar otro APK.
 
 ### Cuánto tarda
 
