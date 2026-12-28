@@ -10,6 +10,7 @@ mod editor;
 mod estado;
 mod frases;
 mod guion;
+mod idioma;
 #[cfg(not(windows))]
 mod integracion;
 mod memoria;
@@ -75,6 +76,12 @@ fn llenar(w: &Ventana, voces: &[FichaVoz], mem: &Memoria) {
     w.set_completo(mem.completo.unwrap_or(true));
     w.set_emocion(mem.emocion.unwrap_or(true));
     w.set_subtitulos(mem.subtitulos.unwrap_or(1));
+    let cual = |c: &str| idioma::IDIOMAS.iter().position(|(x, _)| *x == c);
+    let idiomas: Vec<SharedString> = idioma::IDIOMAS.iter().map(|(_, n)| idioma::titulo(n).into()).collect();
+    w.set_idiomas_guion(modelo(std::iter::once("Automático".into()).chain(idiomas.iter().cloned()).collect()));
+    w.set_idiomas(modelo(idiomas));
+    w.set_idioma(cual(&mem.idioma).map_or(0, |i| i as i32 + 1));
+    w.set_idioma_voces(cual(&mem.idioma_voces).unwrap_or(0) as i32);
     w.set_hay_raiz(!mem.raiz.is_empty());
     w.set_correo(mem.correo.as_str().into());
     w.set_sincro(if mem.correo.is_empty() { 0 } else { 2 });
@@ -110,6 +117,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         voces,
         mem,
         sucio: false,
+        visto: String::new(),
         activo: String::new(),
         reparto: Default::default(),
         frases: Vec::new(),

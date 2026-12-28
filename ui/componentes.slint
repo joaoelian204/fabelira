@@ -92,6 +92,69 @@ export component Pastilla inherits Rectangle {
     }
 }
 
+// Una eleccion entre muchas: se ve la puesta y al pulsarla se despliega la lista
+export component Lista inherits Rectangle {
+    in property <[string]> opciones;
+    in property <int> puesta;
+    // lo que se lee en vez del nombre de la opcion puesta
+    in property <string> muestra;
+    property <string> pone: muestra == "" ? opciones[puesta] : muestra;
+    in property <string> dice;
+    in property <bool> activa: true;
+    in property <bool> arriba;
+    in property <color> fondo: Tema.alto;
+    callback elegir(int);
+    height: 30px;
+    width: 128px;
+    border-radius: 15px;
+    background: zona.has-hover && activa ? Tema.encima : fondo;
+    accessible-role: button;
+    accessible-label: dice + ": " + pone;
+    accessible-action-default => { if (root.activa) { p.show(); } }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 11px;
+        spacing: 6px;
+        Text { text: root.pone; color: Tema.texto; font-size: 13px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+        VerticalLayout {
+            alignment: center;
+            Path { width: 9px; height: 5px; stroke: Tema.suave; stroke-width: 1.6px; viewbox-width: 9; viewbox-height: 5; commands: "M 0.5 0.5 L 4.5 4.5 L 8.5 0.5"; }
+        }
+    }
+    zona := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { if (root.activa) { p.show(); } }
+    }
+    p := PopupWindow {
+        x: 0;
+        y: root.arriba ? -self.height - 6px : root.height + 6px;
+        width: root.width;
+        height: root.opciones.length * 30px + 12px;
+        Rectangle {
+            border-radius: 14px;
+            background: Tema.encima;
+            border-width: 1px;
+            border-color: Tema.borde;
+            VerticalLayout {
+                padding: 6px;
+                for o[i] in root.opciones: Rectangle {
+                    height: 30px;
+                    border-radius: 9px;
+                    background: t.has-hover ? #434a66 : transparent;
+                    accessible-role: button;
+                    accessible-label: o;
+                    accessible-action-default => { root.elegir(i); }
+                    Text { x: 9px; text: o; color: root.puesta == i ? Tema.ambar : Tema.texto; font-size: 13px; font-weight: root.puesta == i ? 700 : 500; }
+                    t := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.elegir(i); }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Texto subrayado que se puede pulsar
 export component Enlace inherits Rectangle {
     in property <string> texto;

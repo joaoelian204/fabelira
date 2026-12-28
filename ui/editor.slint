@@ -1,9 +1,14 @@
-import { LineEdit, TextEdit } from "std-widgets.slint";
+import { LineEdit, ListView, TextEdit } from "std-widgets.slint";
 import { Tema } from "tema.slint";
-import { Boton, Dato, Icono, Panel, Pastilla } from "componentes.slint";
+import { Boton, Dato, Enlace, Icono, Lista, Panel } from "componentes.slint";
 
-component Casilla inherits Rectangle {
+// El comienzo de una parte (parte > 0) o lo que dice alguien
+export struct Renglon { parte: int, quien: string, tono: color, texto: string, raro: bool }
+
+// Una opcion que se enciende o se apaga: icono, nombre y la palanca, como en el movil
+component Interruptor inherits Rectangle {
     in property <string> texto;
+    in property <image> icono;
     in-out property <bool> puesta;
     in property <bool> activa: true;
     callback cambio();
@@ -13,32 +18,117 @@ component Casilla inherits Rectangle {
             root.cambio();
         }
     }
-    width: fila.preferred-width;
-    accessible-role: checkbox;
+    height: 42px;
+    min-width: fila.preferred-width;
+    opacity: activa ? 1 : 0.55;
+    accessible-role: switch;
     accessible-label: texto;
     accessible-checkable: true;
     accessible-checked: puesta;
+    accessible-enabled: activa;
     accessible-action-default => { root.alternar(); }
+    foco := FocusScope {
+        enabled: root.activa;
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == " ") {
+                root.alternar();
+                return accept;
+            }
+            return reject;
+        }
+    }
     fila := HorizontalLayout {
-        spacing: 8px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Icono { source: root.icono; color: root.puesta ? Tema.ambar : Tema.suave; }
+        }
+        Text { text: root.texto; color: Tema.texto; font-size: 14px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
         VerticalLayout {
             alignment: center;
             Rectangle {
-                width: 20px;
-                height: 20px;
-                border-radius: 6px;
-                background: root.puesta ? Tema.voz : transparent;
-                border-width: root.puesta ? 0px : 2px;
-                border-color: Tema.apagado;
-                if root.puesta: Icono { source: @image-url("iconos/listo.svg"); color: Tema.tinta; width: 14px; height: 14px; }
+                width: 42px;
+                height: 24px;
+                border-radius: 12px;
+                background: root.puesta ? (zona.has-hover ? Tema.voz-clara : Tema.voz) : zona.has-hover ? #3a4059 : Tema.encima;
+                border-width: foco.has-focus ? 2px : 0px;
+                border-color: Tema.texto;
+                Rectangle {
+                    x: root.puesta ? 21px : 3px;
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 9px;
+                    background: root.puesta ? Tema.texto : Tema.suave;
+                    animate x { duration: 160ms; easing: ease-out; }
+                }
             }
         }
-        Text { text: root.texto; color: Tema.suave; font-size: 13px; vertical-alignment: center; }
     }
-    TouchArea {
-        mouse-cursor: pointer;
+    zona := TouchArea {
+        mouse-cursor: root.activa ? pointer : default;
         clicked => { root.alternar(); }
     }
+}
+
+// Varias opciones de las que solo vale una
+component Elegir inherits Rectangle {
+    in property <[string]> opciones;
+    in property <int> puesta;
+    in property <string> dice;
+    in property <bool> activa: true;
+    callback elegir(int);
+    height: 32px;
+    border-radius: 11px;
+    background: Tema.panel;
+    opacity: activa ? 1 : 0.55;
+    HorizontalLayout {
+        padding: 3px;
+        for o[i] in root.opciones: Rectangle {
+            min-width: t.preferred-width + 24px;
+            border-radius: 8px;
+            background: root.puesta == i ? Tema.encima : transparent;
+            border-width: foco.has-focus ? 2px : 0px;
+            border-color: Tema.texto;
+            accessible-role: button;
+            accessible-label: root.dice + ": " + o;
+            accessible-checkable: true;
+            accessible-checked: root.puesta == i;
+            accessible-enabled: root.activa;
+            accessible-action-default => { if (root.activa) { root.elegir(i); } }
+            foco := FocusScope {
+                enabled: root.activa;
+                key-pressed(e) => {
+                    if (e.text == Key.Return || e.text == " ") {
+                        root.elegir(i);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+            t := Text { text: o; color: root.puesta == i ? Tema.ambar : z.has-hover ? Tema.texto : Tema.suave; font-size: 13px; font-weight: 600; }
+            z := TouchArea {
+                mouse-cursor: root.activa ? pointer : default;
+                clicked => { if (root.activa) { root.elegir(i); } }
+            }
+        }
+    }
+}
+
+component Raya inherits Rectangle {
+    height: 1px;
+    background: #2f3448;
+}
+
+// Icono y nombre de una opcion que lleva su mando al lado
+component Rotulo inherits HorizontalLayout {
+    in property <image> icono;
+    in property <string> texto;
+    spacing: 10px;
+    VerticalLayout {
+        alignment: center;
+        Icono { source: root.icono; color: Tema.suave; }
+    }
+    Text { text: root.texto; color: Tema.texto; font-size: 14px; font-weight: 600; vertical-alignment: center; }
 }
 
 export component PanelGuion inherits Panel {
@@ -49,7 +139,26 @@ export component PanelGuion inherits Panel {
     // 0 sin subtitulos, 1 normales, 2 cortos
     in-out property <int> subtitulos;
     in property <string> cuenta;
+    in property <[Renglon]> renglones;
+    // Mientras se escribe se ve el texto; si no, quien dice cada cosa
+    property <bool> escribe: guion == "";
+    function editar() {
+        root.escribe = true;
+        texto.focus();
+    }
     in property <bool> ocupado;
+    in property <[string]> idiomas;
+    // 0 automatico; los demas, en el orden de la lista
+    in property <int> idioma;
+    // el que se reconoce solo; vacio si se eligio a mano
+    in property <string> idioma-visto;
+    // lo primero que no se sabe leer, y donde esta
+    in property <string> raro;
+    in property <string> raro-idioma;
+    in property <int> raro-desde;
+    in property <int> raro-hasta;
+    in property <int> raros;
+    callback elegir-idioma(int);
     callback cambio();
     callback abrir-txt();
     callback vaciar();
@@ -86,7 +195,7 @@ export component PanelGuion inherits Panel {
             border-radius: 12px;
             background: #12141d;
             clip: true;
-            TextEdit {
+            texto := TextEdit {
                 x: 2px;
                 y: -2px;
                 width: parent.width + 2px;
@@ -98,10 +207,76 @@ export component PanelGuion inherits Panel {
                 placeholder-text: "Escribe o pega aquí tu guion.\n\nDeja una línea en blanco entre las partes: cada parte sale en un audio aparte.\n\nPara varias voces, escribe quién habla:\nMaría: ¿Quién está ahí?\nPedro (enojado): ¡Vete de aquí!";
                 edited => { root.cambio(); }
                 accessible-label: "Guion";
+                changed has-focus => { if (self.has-focus) { root.escribe = true; } }
+            }
+            // al irse a otra cosa se vuelve a ver por personajes; la espera evita que parpadee con el menu de copiar y pegar
+            Timer {
+                interval: 400ms;
+                running: root.escribe && !texto.has-focus && root.renglones.length > 0;
+                triggered => { root.escribe = false; }
+            }
+            if !root.escribe && root.renglones.length > 0: Rectangle {
+                background: #12141d;
+                accessible-role: button;
+                accessible-label: "Guion por personajes. Pulsa para editarlo";
+                accessible-action-default => { if (!root.ocupado) { root.editar(); } }
+                ListView {
+                    x: 16px;
+                    y: 6px;
+                    width: parent.width - 20px;
+                    height: parent.height - 12px;
+                    for r in root.renglones: Rectangle {
+                        height: r.parte > 0 ? 38px : dicho.preferred-height + 12px;
+                        if r.parte > 0: Text { x: 0; y: 10px; text: "Parte " + r.parte; color: Tema.suave; font-size: 13px; font-weight: 700; }
+                        if r.parte == 0: Rectangle { x: 0; y: 5px; width: 4px; height: parent.height - 12px; border-radius: 2px; background: r.tono; }
+                        dicho := VerticalLayout {
+                            x: 16px;
+                            y: 5px;
+                            width: parent.width - 34px;
+                            height: self.preferred-height;
+                            visible: r.parte == 0;
+                            Text { text: r.quien; color: r.tono; font-size: 13px; font-weight: 700; }
+                            Text { text: r.texto; color: r.raro ? Tema.rojo : Tema.texto; font-size: 16px; wrap: word-wrap; }
+                        }
+                        TouchArea {
+                            mouse-cursor: root.ocupado ? default : text;
+                            clicked => { if (!root.ocupado) { root.editar(); } }
+                        }
+                    }
+                }
+            }
+        }
+        if root.raros > 0: Rectangle {
+            border-radius: 12px;
+            background: #35191d;
+            border-width: 1px;
+            border-color: #8c3f42;
+            accessible-role: text;
+            accessible-label: "Hay texto en un idioma que las voces no saben leer: " + root.raro;
+            HorizontalLayout {
+                padding: 12px;
+                padding-left: 14px;
+                spacing: 12px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 3px;
+                    Text { text: "Las voces no saben leer " + root.raro-idioma + (root.raros > 1 ? ", y hay " + (root.raros - 1) + " más así" : ""); color: Tema.texto; font-size: 13px; font-weight: 700; overflow: elide; }
+                    Text { text: root.raro; color: Tema.rojo; font-size: 13px; overflow: elide; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Enlace {
+                        texto: "Verlo en el guion";
+                        pulsado => {
+                            texto.focus();
+                            texto.set-selection-offsets(root.raro-desde, root.raro-hasta);
+                        }
+                    }
+                }
             }
         }
         HorizontalLayout {
-            height: 24px;
+            height: 20px;
             spacing: 12px;
             Dato {
                 horizontal-stretch: 1;
@@ -109,21 +284,72 @@ export component PanelGuion inherits Panel {
                 texto: root.cuenta == "" ? "Sin texto todavía" : root.cuenta;
                 color: root.cuenta == "" ? Tema.apagado : Tema.ambar;
             }
-            Casilla { texto: "Añadir un audio con todo junto"; puesta <=> root.completo; activa: !root.ocupado; cambio => { root.cambio(); } }
+            if root.renglones.length > 0 && !root.ocupado: VerticalLayout {
+                alignment: center;
+                Enlace {
+                    texto: root.escribe ? "Ver por personajes" : "Editar el guion";
+                    pulsado => {
+                        if (root.escribe) {
+                            texto.clear-focus();
+                            root.escribe = false;
+                        } else {
+                            root.editar();
+                        }
+                    }
+                }
+            }
         }
-        HorizontalLayout {
-            height: 30px;
-            spacing: 6px;
-            Casilla { texto: "Con emoción"; puesta <=> root.emocion; activa: !root.ocupado; cambio => { root.cambio(); } }
-            Rectangle { horizontal-stretch: 1; }
-            Text { text: "Subtítulos"; color: Tema.suave; font-size: 13px; vertical-alignment: center; }
-            for t[i] in ["No", "Normales", "Cortos"]: Pastilla {
-                texto: t;
-                puesta: root.subtitulos == i;
-                pulsado => {
-                    if (!root.ocupado) {
-                        root.subtitulos = i;
-                        root.cambio();
+        Rectangle {
+            border-radius: 16px;
+            background: Tema.alto;
+            VerticalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                padding-top: 3px;
+                padding-bottom: 3px;
+                HorizontalLayout {
+                    spacing: 28px;
+                    Interruptor { horizontal-stretch: 1; preferred-width: 0; texto: "Con emoción"; icono: @image-url("iconos/emocion.svg"); puesta <=> root.emocion; activa: !root.ocupado; cambio => { root.cambio(); } }
+                    Interruptor { horizontal-stretch: 1; preferred-width: 0; texto: "Audio completo"; icono: @image-url("iconos/junto.svg"); puesta <=> root.completo; activa: !root.ocupado; cambio => { root.cambio(); } }
+                }
+                Raya { }
+                HorizontalLayout {
+                    height: 42px;
+                    spacing: 10px;
+                    Rotulo { icono: @image-url("iconos/subtitulos.svg"); texto: "Subtítulos"; }
+                    Rectangle { horizontal-stretch: 1; }
+                    VerticalLayout {
+                        alignment: center;
+                        Elegir {
+                            dice: "Subtítulos";
+                            opciones: ["No", "Normales", "Cortos"];
+                            puesta: root.subtitulos;
+                            activa: !root.ocupado;
+                            elegir(i) => {
+                                root.subtitulos = i;
+                                root.cambio();
+                            }
+                        }
+                    }
+                }
+                Raya { }
+                HorizontalLayout {
+                    height: 42px;
+                    spacing: 10px;
+                    Rotulo { icono: @image-url("iconos/idioma.svg"); texto: "Idioma"; }
+                    Text { text: root.idioma-visto == "" ? "" : "Detectado"; color: Tema.suave; font-size: 13px; vertical-alignment: center; horizontal-alignment: right; horizontal-stretch: 1; overflow: elide; }
+                    VerticalLayout {
+                        alignment: center;
+                        Lista {
+                            dice: "Idioma del guion";
+                            arriba: true;
+                            fondo: Tema.panel;
+                            activa: !root.ocupado;
+                            opciones: root.idiomas;
+                            puesta: root.idioma;
+                            muestra: root.idioma-visto;
+                            elegir(i) => { root.elegir-idioma(i); }
+                        }
                     }
                 }
             }

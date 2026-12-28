@@ -1,13 +1,13 @@
 import { Tema } from "tema.slint";
 import { ScrollView } from "std-widgets.slint";
 import { Aviso, Boton } from "componentes.slint";
-import { PanelGuion } from "editor.slint";
+import { PanelGuion, Renglon } from "editor.slint";
 import { PanelVoces, Personaje, Voz } from "voces.slint";
 import { Muelle } from "muelle.slint";
 import { Inicio } from "inicio.slint";
 import { Apartado, Terminos } from "terminos.slint";
 import { FrasePuesta, Frases } from "frases.slint";
-export { Voz, Personaje, FrasePuesta }
+export { Voz, Personaje, FrasePuesta, Renglon }
 
 export component Ventana inherits Window {
     title: "Fabelira";
@@ -35,11 +35,23 @@ export component Ventana inherits Window {
     in-out property <bool> emocion: true;
     in-out property <int> subtitulos: 1;
     in property <string> cuenta;
+    in property <[string]> idiomas;
+    in property <[string]> idiomas-guion;
+    // idioma: 0 automatico; los demas, en el orden de la lista
+    in-out property <int> idioma;
+    in-out property <int> idioma-voces;
+    in property <string> idioma-visto;
+    in property <string> raro;
+    in property <string> raro-idioma;
+    in property <int> raro-desde;
+    in property <int> raro-hasta;
+    in property <int> raros;
     // voces
     in property <[Voz]> voces;
     in property <[string]> estilos;
     in property <string> elegida;
     in property <[Personaje]> personajes;
+    in property <[Renglon]> renglones;
     in property <string> activo;
     in property <string> tipo;
     // las frases del ultimo guion; repitiendo: cual se esta repitiendo, -1 ninguna
@@ -80,6 +92,8 @@ export component Ventana inherits Window {
     callback cambio();
     callback abrir-txt();
     callback vaciar();
+    callback elegir-idioma(int);
+    callback elegir-idioma-voces(int);
     callback oir(string);
     callback elegir-voz(string);
     callback elegir-personaje(string);
@@ -160,6 +174,16 @@ export component Ventana inherits Window {
                 emocion <=> root.emocion;
                 subtitulos <=> root.subtitulos;
                 cuenta: root.cuenta;
+                renglones: root.renglones;
+                idiomas: root.idiomas-guion;
+                idioma: root.idioma;
+                idioma-visto: root.idioma-visto;
+                raro: root.raro;
+                raro-idioma: root.raro-idioma;
+                raro-desde: root.raro-desde;
+                raro-hasta: root.raro-hasta;
+                raros: root.raros;
+                elegir-idioma(i) => { root.elegir-idioma(i); }
                 ocupado: root.estado == 1;
                 cambio => { root.cambio(); }
                 abrir-txt => { root.abrir-txt(); }
@@ -169,6 +193,9 @@ export component Ventana inherits Window {
                 width: 392px;
                 voces: root.voces;
                 estilos: root.estilos;
+                idiomas: root.idiomas;
+                idioma: root.idioma-voces;
+                elegir-idioma(i) => { root.elegir-idioma-voces(i); }
                 sonando: root.sonando;
                 voz-puesta: root.voz-puesta;
                 elegida: root.elegida;
