@@ -4,10 +4,14 @@ Lo que cambia en cada versión, contado para quien usa Fabelira. Los números si
 
 ## [Sin publicar]
 
+- **Nuevo: las voces hablan 10 idiomas.** Español, inglés, portugués, francés, italiano, alemán, ruso, chino, japonés y coreano. Fabelira reconoce el del guion y cambia sola si pegas otro en otro idioma. También puedes mezclar varios.
+- **Nuevo: Emily,** una voz con acento gringo. Y puedes escuchar cada voz en el idioma que quieras antes de elegirla.
+- **Mejora: Renata, Bruno, Damián, Marco y Zoe suenan más humanos,** con respiraciones y emociones más claras.
+- **Nuevo: te avisa si algo no se puede leer.** Lo que está en otro idioma se marca en rojo en el guion.
 - **Nuevo: voces distintas en cada historia.** Fabelira mira de qué trata el guion y cómo es cada personaje (la abuela, el rey, la niña) y elige voces que le vayan bien. Puedes cambiarlas cuando quieras.
-- **Mejora: cada personaje conserva su voz.** Corregir el guion, añadir a alguien o cambiar la voz de otro ya no mueve la suya.
-- **Mejora: la voz se mantiene más parecida al cambiar de emoción.** Si una toma no suena al personaje, se repite sola.
-- **Cambia: el aviso de versión nueva es el mismo en Linux, Windows y Android** y te cuenta ahí mismo qué trae.
+- **Mejora: cada personaje conserva su voz.** Corregir el guion, añadir a alguien o cambiar la voz de otro ya no mueve la suya, y suena más parecida al cambiar de emoción.
+- **Nuevo: el guion por personajes en la computadora.** Al terminar de escribir lo ves por partes, con un color para cada uno, como en el móvil. Las opciones de abajo también son más claras.
+- **Cambia: las categorías tienen nombres más claros** (Terror, Historias, Redes, Enseñar, Drama y Tráiler) y el aviso de versión nueva te cuenta qué trae en Linux, Windows y Android.
 
 ## [1.4.0] - 2026-12-28
 
