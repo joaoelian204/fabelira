@@ -3,11 +3,36 @@ name: Revisión
 on:
   pull_request:
   workflow_call:
+    inputs:
+      todo: { type: boolean, default: false, description: Revisar también lo que no ha cambiado }
 permissions:
   contents: read
+# Si llega un cambio nuevo al mismo pull request, lo que corría para el anterior se detiene.
+concurrency:
+  group: revision-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # Cada parte se revisa solo si la toca el cambio. Si esto fallara, se revisa todo.
+  zonas:
+    name: Qué ha cambiado
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      escritorio: ${{ steps.mirar.outputs.escritorio }}
+      android: ${{ steps.mirar.outputs.android }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - id: mirar
+        run: bash herramientas/zonas.sh "$DESDE" "$HASTA" | tee -a "$GITHUB_OUTPUT"
+        env:
+          DESDE: ${{ !inputs.todo && (github.event.pull_request.base.sha || github.event.before) || '' }}
+          HASTA: ${{ github.sha }}
+
   rust:
     name: Ventana (Rust)
+    needs: zonas
+    if: ${{ !cancelled() && needs.zonas.outputs.escritorio != 'no' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -22,6 +47,8 @@ jobs:
 
   android:
     name: Android
+    needs: zonas
+    if: ${{ !cancelled() && needs.zonas.outputs.android != 'no' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env: { NDK: 29.0.14206865, IMAGEN: "system-images;android-36;google_apis;x86_64" }
@@ -41,6 +68,13 @@ jobs:
           test -d "$ANDROID_HOME/ndk/$NDK"
           rustup target add aarch64-linux-android x86_64-linux-android
           command -v cargo-ndk || cargo install cargo-ndk --version 4.1.2 --locked
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle/**') }}
+          restore-keys: gradle-
       - run: ./gradlew assembleDebug assembleDebugAndroidTest
         working-directory: android
       - name: Todas las pantallas en un teléfono virtual
@@ -54,6 +88,8 @@ jobs:
 
   python:
     name: Motor (Python)
+    needs: zonas
+    if: ${{ !cancelled() && needs.zonas.outputs.escritorio != 'no' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -67,6 +103,8 @@ jobs:
 
   windows:
     name: Ventana y motor en Windows
+    needs: zonas
+    if: ${{ !cancelled() && needs.zonas.outputs.escritorio != 'no' }}
     runs-on: windows-2025
     timeout-minutes: 30
     steps:

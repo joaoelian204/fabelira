@@ -31,9 +31,14 @@ jobs:
           echo "Versión $numero · ¿por publicar?: $nueva" >>"$GITHUB_STEP_SUMMARY"
 
   revision:
+    needs: version
     uses: ./.github/workflows/revision.yml
+    with: { todo: "${{ needs.version.outputs.nueva == 'true' }}" }
 
+  # Sin versión nueva no se repite: el pull request ya lo analizó y los lunes se vuelve a mirar todo.
   seguridad:
+    needs: version
+    if: needs.version.outputs.nueva == 'true'
     uses: ./.github/workflows/seguridad.yml
     permissions:
       contents: read
@@ -43,6 +48,7 @@ jobs:
     needs: version
     if: needs.version.outputs.nueva == 'true'
     uses: ./.github/workflows/paquete.yml
+    with: { todo: true }
 
   firmar:
     name: Firmar el APK

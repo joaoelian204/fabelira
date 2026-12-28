@@ -3,11 +3,35 @@ name: Paquete
 on:
   pull_request:
   workflow_call:
+    inputs:
+      todo: { type: boolean, default: false, description: Revisar también lo que no ha cambiado }
 permissions:
   contents: read
+# Si llega un cambio nuevo al mismo pull request, lo que corría para el anterior se detiene.
+concurrency:
+  group: paquete-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  zonas:
+    name: Qué ha cambiado
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      instaladores: ${{ steps.mirar.outputs.instaladores }}
+      apk: ${{ steps.mirar.outputs.apk }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - id: mirar
+        run: bash herramientas/zonas.sh "$DESDE" "$HASTA" | tee -a "$GITHUB_OUTPUT"
+        env:
+          DESDE: ${{ !inputs.todo && (github.event.pull_request.base.sha || github.event.before) || '' }}
+          HASTA: ${{ github.sha }}
+
   appimage:
     name: AppImage
+    needs: zonas
+    if: ${{ !cancelled() && needs.zonas.outputs.instaladores != 'no' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -36,6 +60,8 @@ jobs:
 
   android:
     name: APK de Android
+    needs: zonas
+    if: ${{ !cancelled() && needs.zonas.outputs.apk != 'no' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env: { NDK: 29.0.14206865 }
@@ -63,6 +89,8 @@ jobs:
 
   windows:
     name: Instalador de Windows
+    needs: zonas
+    if: ${{ !cancelled() && needs.zonas.outputs.instaladores != 'no' }}
     runs-on: windows-2025
     timeout-minutes: 40
     steps:
