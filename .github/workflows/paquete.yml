@@ -1,4 +1,4 @@
-# Crea los paquetes de Linux y de Windows y comprueba que abren. No publica nada: por eso no tiene permiso para escribir.
+# Crea los paquetes de Linux, Windows y Android y comprueba que sirven. No publica nada: por eso no tiene permiso para escribir.
 name: Paquete
 on:
   pull_request:
@@ -31,6 +31,33 @@ jobs:
         with:
           name: Fabelira
           path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    name: APK de Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env: { NDK: 29.0.14206865 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Java, el SDK y Rust para teléfonos
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >>"$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >>"$GITHUB_ENV"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-37.2" "build-tools;36.0.0" >/dev/null || true
+          test -d "$ANDROID_HOME/ndk/$NDK"
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+          cargo install cargo-ndk --version 4.1.2 --locked
+      - run: ./gradlew assembleRelease --no-daemon
+        working-directory: android
+      # Sale sin firmar: aquí corre código de otros y la llave no puede estar cerca. Se firma en publicar.yml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-sin-firma
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 14
 

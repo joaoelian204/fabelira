@@ -8,6 +8,18 @@ updates:
     cooldown: { default-days: 7 }
     ignore: [{ dependency-name: fontique }] # tiene que ser la misma versión que usa Slint: se sube a mano, con él
     groups: { rust: { patterns: ["*"], update-types: [minor, patch] } }
+  - package-ecosystem: cargo
+    directory: /android/nucleo
+    schedule: { interval: monthly }
+    commit-message: { prefix: deps }
+    cooldown: { default-days: 7 }
+    groups: { rust-android: { patterns: ["*"], update-types: [minor, patch] } }
+  - package-ecosystem: gradle
+    directory: /android
+    schedule: { interval: monthly }
+    commit-message: { prefix: deps }
+    cooldown: { default-days: 7 }
+    groups: { android: { patterns: ["*"] } }
   - package-ecosystem: pip
     directory: /motor
     schedule: { interval: monthly }
