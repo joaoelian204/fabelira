@@ -31,7 +31,7 @@ pub struct Guion {
 }
 impl Guion {
     pub fn letras(&self) -> f64 {
-        self.partes.iter().flatten().map(|f| f.texto.chars().count()).sum::<usize>() as f64
+        self.partes.iter().flatten().map(|f| crate::idioma::largo(&f.texto)).sum::<usize>() as f64
     }
 }
 
@@ -82,11 +82,11 @@ const NADIE: &str = "nota notas ejemplo ejemplos titulo subtitulo paso pasos ing
 
 fn tono(p: &str) -> Option<&'static str> {
     let r = [
-        ("alegre", "alegre feliz contento contenta emocionado emocionada riendo riendose risa alegria divertido divertida chistoso chistosa entusiasmado entusiasmada ilusionado ilusionada sonriendo"),
-        ("triste", "triste tristeza llorando llora melancolico melancolica nostalgico nostalgica dolido dolida deprimido deprimida destrozado destrozada sollozando afligido afligida"),
-        ("enojado", "enojado enojada enojo furioso furiosa furia molesto molesta enfadado enfadada ira rabia gritando grita bravo brava"),
-        ("miedo", "miedo asustado asustada aterrado aterrada aterrorizado aterrorizada terror panico temblando nervioso nerviosa susurrando susurro angustiado angustiada tenso tensa suspenso"),
-        ("normal", "normal neutro neutra tranquilo tranquila calmado calmada calma serio seria sereno serena"),
+        ("alegre", "alegre feliz contento contenta emocionado emocionada riendo riendose risa alegria divertido divertida chistoso chistosa entusiasmado entusiasmada happy excited heureux heureuse joyeux joyeuse felice glucklich frohlich ilusionado ilusionada sonriendo"),
+        ("triste", "triste tristeza llorando llora melancolico melancolica nostalgico nostalgica dolido dolida deprimido deprimida destrozado destrozada sollozando sad crying traurig afligido afligida"),
+        ("enojado", "enojado enojada enojo furioso furiosa furia molesto molesta enfadado enfadada ira rabia gritando grita bravo brava angry furious colere arrabbiato arrabbiata wutend"),
+        ("miedo", "miedo asustado asustada aterrado aterrada aterrorizado aterrorizada terror panico temblando nervioso nerviosa susurrando susurro angustiado angustiada tenso tensa suspenso scared afraid nervous peur paura medo angst"),
+        ("normal", "normal neutro neutra tranquilo tranquila calmado calmada calma serio seria sereno serena calm neutral"),
     ];
     r.iter().find(|(_, l)| en(l, p)).map(|(t, _)| *t)
 }
@@ -180,7 +180,7 @@ fn nombre_y_marcas(s: &str) -> Option<Marca> {
     let palabras = n.split_whitespace().count();
     let forma = (1..=4).contains(&palabras)
         && n.chars().count() <= 32
-        && n.chars().next().is_some_and(char::is_uppercase)
+        && n.chars().next().is_some_and(|c| c.is_alphabetic() && !c.is_lowercase()) // en chino no hay mayusculas
         && n.chars().all(|c| c.is_alphanumeric() || " .'’".contains(c))
         && n.chars().any(char::is_alphabetic);
     if !forma || llano(n).replace('ñ', "n").split_whitespace().any(|p| en(NADIE, p.trim_end_matches('.'))) {
@@ -197,7 +197,7 @@ fn cabecera(l: &str) -> Option<(Marca, &str)> {
         let (d, resto) = r.split_once(']')?;
         return Some((nombre_y_marcas(d)?, resto.trim().trim_start_matches(':').trim()));
     }
-    if let Some((a, b)) = l.split_once(':') {
+    if let Some((a, b)) = l.split_once([':', '：']) {
         let hora = a.ends_with(|c: char| c.is_ascii_digit()) && b.starts_with(|c: char| c.is_ascii_digit());
         if !hora && !b.starts_with("//") {
             return nombre_y_marcas(a.trim()).map(|m| (m, b.trim().trim_start_matches(['*', '_']).trim_start()));
@@ -299,7 +299,8 @@ pub fn leer(texto: &str) -> Guion {
             // una linea nueva sin nombre vuelve al narrador
             (quien, tono_de) = (NARRADOR.into(), None);
         }
-        cortada = !dice.trim_end_matches(['"', '\'', '»', '”', ')', '*', '_', ' ']).ends_with(['.', '!', '?', '…', ':', ';']);
+        cortada =
+            !dice.trim_end_matches(['"', '\'', '»', '”', ')', '*', '_', ' ']).ends_with(['.', '!', '?', '…', ':', ';', '。', '！', '？']);
         esperando = false;
         for (t, x) in por_tonos(dice, tono_de) {
             let f = Frag { quien: quien.clone(), tono: t, texto: x };
@@ -346,10 +347,10 @@ pub fn estilo(texto: &str) -> &'static str {
     // raices: «fantasma» cuenta fantasmas; «sangr», sangre y sangriento
     const PISTAS: [(&str, &str); 5] = [
         ("Terror", "terror miedo fantasma sangr muert cadaver demonio diablo espirit embruj maldi oscur sombra susurr grit asesin cementerio tumba escalofr aterr horror pesadill bruja poseid ouija sotano crujid criatura monstruo sobrenatural paranormal desaparec pasos"),
-        ("TikTok", "jaja chiste gracios risa chisme amig suegra borrach ridicul verguenza locura increible viral broma flip chistos payaso cunad meme obvio literal"),
-        ("Tutorial", "paso aprend ensen truco tutorial descarg instal configur aplicacion boton herramienta consejo facil programa archivo clic guia receta ingrediente minutos opcion pantalla"),
-        ("Emotivo", "llor lagrim abraz despedi extran amor corazon triste perdon funeral carta recuerd nostalg hospital enferm esperanza hij madre padre abuel promet solo sola murio"),
-        ("Épico", "batalla guerra guerrer ejercito imperio espada heroe destino gloria honor victoria venganza reino dragon trono legend conquist soldad luchar rendir"),
+        ("Redes", "jaja chiste gracios risa chisme amig suegra borrach ridicul verguenza locura increible viral broma flip chistos payaso cunad meme obvio literal"),
+        ("Enseñar", "paso aprend ensen truco tutorial descarg instal configur aplicacion boton herramienta consejo facil programa archivo clic guia receta ingrediente minutos opcion pantalla"),
+        ("Drama", "llor lagrim abraz despedi extran amor corazon triste perdon funeral carta recuerd nostalg hospital enferm esperanza hij madre padre abuel promet solo sola murio"),
+        ("Tráiler", "batalla guerra guerrer ejercito imperio espada heroe destino gloria honor victoria venganza reino dragon trono legend conquist soldad luchar rendir"),
     ];
     let l = llano(texto).replace('ñ', "n");
     let ps: Vec<&str> = l.split(|c: char| !c.is_alphanumeric()).filter(|x| x.len() > 2).collect();
@@ -472,12 +473,12 @@ pub fn repartir(
     semilla_de: u64,
 ) -> HashMap<String, String> {
     let gustos: &[&str] = match estilo {
-        "Terror" => &["Terror", "Emotivo", "Historias"],
-        "TikTok" => &["TikTok", "Tutorial", "Historias"],
-        "Tutorial" => &["Tutorial", "Historias", "TikTok"],
-        "Emotivo" => &["Emotivo", "Historias", "Tutorial"],
-        "Épico" => &["Épico", "Historias", "Emotivo"],
-        _ => &["Historias", "Tutorial", "Emotivo"],
+        "Terror" => &["Terror", "Drama", "Historias"],
+        "Redes" => &["Redes", "Enseñar", "Historias"],
+        "Enseñar" => &["Enseñar", "Historias", "Redes"],
+        "Drama" => &["Drama", "Historias", "Enseñar"],
+        "Tráiler" => &["Tráiler", "Historias", "Drama"],
+        _ => &["Historias", "Enseñar", "Drama"],
     };
     let mut r: HashMap<String, String> = g
         .personajes
@@ -593,10 +594,10 @@ mod pruebas {
         );
         assert_eq!(
             estilo("Hoy vas a aprender un truco. Primer paso: descarga la aplicación y pulsa el botón de configuración."),
-            "Tutorial"
+            "Enseñar"
         );
         assert_eq!(estilo("En 1908 algo explotó en el cielo de Siberia y arrasó ochenta millones de árboles."), "Historias");
-        assert_eq!(estilo("Amiga, te cuento el chisme: mi suegra se cayó, jajaja, qué vergüenza"), "TikTok");
+        assert_eq!(estilo("Amiga, te cuento el chisme: mi suegra se cayó, jajaja, qué vergüenza"), "Redes");
     }
     fn voces() -> Vec<FichaVoz> {
         serde_json::from_slice(&std::fs::read("recursos/voces.json").unwrap()).unwrap()
