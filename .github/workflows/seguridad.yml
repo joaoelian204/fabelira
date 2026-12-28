@@ -7,6 +7,10 @@ on:
     - cron: "17 7 * * 1"
 permissions:
   contents: read
+# Si llega un cambio nuevo al mismo pull request, lo que corría para el anterior se detiene.
+concurrency:
+  group: seguridad-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   codigo:
     name: Código (${{ matrix.lenguaje }})
@@ -21,12 +25,20 @@ jobs:
         lenguaje: [rust, python, actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, fetch-depth: 0 }
+      # En un pull request solo se analizan los lenguajes que toca. Los lunes y con cada versión, todos.
+      - id: zonas
+        run: bash herramientas/zonas.sh "$DESDE" "$HASTA" >>"$GITHUB_OUTPUT"
+        env:
+          DESDE: ${{ github.event.pull_request.base.sha }}
+          HASTA: ${{ github.sha }}
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: steps.zonas.outputs[matrix.lenguaje] != 'no'
         with:
           languages: ${{ matrix.lenguaje }}
           build-mode: none
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: steps.zonas.outputs[matrix.lenguaje] != 'no'
         with:
           category: "/language:${{ matrix.lenguaje }}"
 
