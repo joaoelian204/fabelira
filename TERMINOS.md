@@ -14,15 +14,17 @@ Fabelira no tiene servidores propios. El desarrollador no recibe, no ve y no gua
 
 ## 4. Uso de tu cuenta de Google
 
-Tu cuenta se usa para dos cosas: encender en Google Colab la máquina que crea las voces y guardar los audios en tu Google Drive. Para crear la voz, tu guion se envía a esa máquina, dentro de tu propia cuenta. La máquina se apaga al terminar o tras 12 minutos sin uso, y descarga los modelos de voz de sitios públicos (Hugging Face y PyPI) sin enviarles tu guion.
+Tu cuenta se usa para dos cosas: encender en Google Colab la máquina que crea las voces y guardar los audios en tu Google Drive. Para crear la voz, tu guion se envía a esa máquina, dentro de tu propia cuenta. La máquina se apaga al terminar o tras 12 minutos sin uso (15 en Android), y descarga los modelos de voz de sitios públicos (Hugging Face y PyPI) sin enviarles tu guion.
 
-En Drive, Fabelira solo puede ver y cambiar los archivos que ella misma crea. El permiso de Google Cloud suena muy amplio, pero solo se usa para buscar el proyecto de tu cuenta que permite guardar en Drive.
+En Drive, Fabelira solo puede ver y cambiar los archivos que ella misma crea. En Windows y Linux también se pide un permiso de Google Cloud que suena muy amplio, pero solo se usa para buscar el proyecto de tu cuenta que permite guardar en Drive.
 
-## 5. Datos guardados en tu computadora
+## 5. Datos guardados en tu equipo
 
 Quedan en tu equipo el borrador, las voces elegidas, las frases de tu último guion (para que puedas repetir una), el correo de la cuenta y algunos ajustes. La sesión se guarda en la cartera de contraseñas de tu sistema. Tu contraseña de Google nunca pasa por Fabelira: la escribes en la página de Google.
 
-Para borrarlos, pulsa Cambiar y luego «Cerrar sesión en este equipo». También se borran las frases del último guion. El borrador se quita con Vaciar. Los audios están en tu Drive y solo tú decides cuándo eliminarlos. También puedes retirar el permiso desde la página de seguridad de tu cuenta de Google.
+En Android también queda la lista de tus proyectos, y la sesión la administra Google en tu teléfono. Cerrar la sesión no borra nada. Se borra todo al quitar el permiso en Ajustes o al desinstalar la app.
+
+En Windows y Linux, para borrarlos pulsa Cambiar y luego «Cerrar sesión en este equipo». También se borran las frases del último guion. El borrador se quita con Vaciar. Los audios están en tu Drive y solo tú decides cuándo eliminarlos. También puedes retirar el permiso desde la página de seguridad de tu cuenta de Google.
 
 ## 6. Actualizaciones
 
