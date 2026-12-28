@@ -84,7 +84,7 @@ jobs:
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n prueba -k "$IMAGEN" -d pixel_6
           "$ANDROID_HOME/emulator/emulator" -avd prueba -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulador.log 2>&1 &
           # shellcheck disable=SC2016 # lo resuelve el teléfono, no esta máquina
-          timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
           ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest
 
   python:
