@@ -44,9 +44,31 @@ jobs:
     if: needs.version.outputs.nueva == 'true'
     uses: ./.github/workflows/paquete.yml
 
+  firmar:
+    name: Firmar el APK
+    needs: [version, revision, seguridad, paquete]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: android # la llave solo la ve este paso, y solo desde main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: android-sin-firma, path: sin-firma }
+      - run: bash android/publicar.sh sin-firma/app-release-unsigned.apk dist
+        env:
+          LLAVE_ANDROID: ${{ secrets.LLAVE_ANDROID }}
+          CLAVE_ANDROID: ${{ secrets.CLAVE_ANDROID }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Fabelira-Android
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
   publicar:
     name: Publicar la versión
-    needs: [version, revision, seguridad, paquete] # si algo falla, no se publica
+    needs: [version, revision, seguridad, paquete, firmar] # si algo falla, no se publica
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -61,9 +83,9 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { pattern: "Fabelira*", merge-multiple: true, path: dist }
-      - run: cd dist && ls && for f in Fabelira-x86_64.AppImage Fabelira-x86_64.exe; do sha256sum -c "$f.sha256"; done
+      - run: cd dist && ls && for f in Fabelira-x86_64.AppImage Fabelira-x86_64.exe Fabelira-android.apk; do sha256sum -c "$f.sha256"; done
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with: { subject-path: "dist/Fabelira-x86_64.AppImage, dist/Fabelira-x86_64.exe" }
+        with: { subject-path: "dist/Fabelira-x86_64.AppImage, dist/Fabelira-x86_64.exe, dist/Fabelira-android.apk" }
       - name: Subir los archivos y, solo cuando estén todos, mostrar la versión
         run: |
           bash herramientas/version.sh notas >notas.md

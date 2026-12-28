@@ -20,6 +20,38 @@ jobs:
       - run: cargo clippy --locked -- -D warnings
       - run: cargo test --locked
 
+  android:
+    name: Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env: { NDK: 29.0.14206865, IMAGEN: "system-images;android-36;google_apis;x86_64" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { workspaces: android/nucleo, save-if: "${{ github.ref == 'refs/heads/main' }}" }
+      - run: cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
+        working-directory: android/nucleo
+      - name: Java, el SDK y Rust para teléfonos
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >>"$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >>"$GITHUB_ENV"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-37.2" "build-tools;36.0.0" emulator "$IMAGEN" >/dev/null || true
+          test -d "$ANDROID_HOME/ndk/$NDK"
+          rustup target add aarch64-linux-android x86_64-linux-android
+          command -v cargo-ndk || cargo install cargo-ndk --version 4.1.2 --locked
+      - run: ./gradlew assembleDebug assembleDebugAndroidTest
+        working-directory: android
+      - name: Todas las pantallas en un teléfono virtual
+        working-directory: android
+        run: |
+          sudo chmod 666 /dev/kvm
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n prueba -k "$IMAGEN" -d pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd prueba -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulador.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest
+
   python:
     name: Motor (Python)
     runs-on: ubuntu-24.04
@@ -72,4 +104,4 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uvx --from actionlint-py==1.7.12.25 actionlint
       - run: uvx zizmor==1.33.1 --offline .github
-      - run: uvx --from shellcheck-py==0.12.0.1 shellcheck empaquetado/*.sh herramientas/*.sh motor/colab/*.sh .githooks/*
+      - run: uvx --from shellcheck-py==0.12.0.1 shellcheck android/*.sh empaquetado/*.sh herramientas/*.sh motor/colab/*.sh .githooks/*
