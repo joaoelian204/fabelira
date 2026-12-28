@@ -81,10 +81,12 @@ jobs:
         working-directory: android
         run: |
           sudo chmod 666 /dev/kvm
+          export ANDROID_AVD_HOME=$RUNNER_TEMP/avd # sin esto se crea en una carpeta y se busca en otra
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n prueba -k "$IMAGEN" -d pixel_6
           "$ANDROID_HOME/emulator/emulator" -avd prueba -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulador.log 2>&1 &
           # shellcheck disable=SC2016 # lo resuelve el teléfono, no esta máquina
-          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          timeout 240 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done' || { tail -40 emulador.log; exit 1; }
           ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest
 
   python:
