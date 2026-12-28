@@ -72,7 +72,12 @@ class Actualizar(unittest.TestCase):
         d = gh.dir if gh else "http://127.0.0.1:9"
         env = {**os.environ, "FABELIRA_DATOS": self.tmp.name + "/datos", "FABELIRA_GITHUB_API": d, "FABELIRA_GITHUB_WEB": d}
         return subprocess.Popen(
-            [sys.executable, "-B", GUION, *a], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+            [sys.executable, "-X", "utf8", "-B", GUION, *a],  # como lo arranca la ventana
+            env=env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
         )
 
     def sucesos(self, p):
