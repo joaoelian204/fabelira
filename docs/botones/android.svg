@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="72" viewBox="0 0 300 72" role="img" aria-label="Descargar para Android">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#ffc56b"/><stop offset="1" stop-color="#ff7a5c"/></linearGradient></defs>
+  <rect width="300" height="72" rx="14" fill="url(#g)"/>
+  <g transform="translate(22 18) scale(1.5)">
+    <path d="M1 18.5a11 11 0 0 1 22 0z" fill="#14161f"/>
+    <path d="M6.6 9.6 4.4 5.8M17.4 9.6l2.2-3.8" stroke="#14161f" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="7.4" cy="14.2" r="1.1" fill="#ffc56b"/><circle cx="16.6" cy="14.2" r="1.1" fill="#ffc56b"/>
+  </g>
+  <g fill="#14161f" font-family="'Segoe UI',Ubuntu,'Noto Sans',Helvetica,Arial,sans-serif">
+    <text x="74" y="33" font-size="18" font-weight="700">Descargar para Android</text>
+    <text x="74" y="54" font-size="13">Android 8 o posterior · .apk</text>
+  </g>
+</svg>

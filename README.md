@@ -9,21 +9,23 @@
 Narraciones con emoción en 10 idiomas, para historias, terror, redes y clases.<br>
 Las voces se crean en Google Colab: tu computadora o tu teléfono solo muestra la aplicación.
 
-<a href="../../releases/latest/download/Fabelira-x86_64.exe"><img src="docs/botones/windows.svg" width="300" alt="Descargar para Windows"></a>
+<a href="../../releases/latest/download/Fabelira-x86_64.exe"><img src="docs/botones/windows.svg" width="260" alt="Descargar para Windows"></a>
 &nbsp;
-<a href="../../releases/latest/download/Fabelira-x86_64.AppImage"><img src="docs/botones/linux.svg" width="300" alt="Descargar para Linux"></a>
+<a href="../../releases/latest/download/Fabelira-x86_64.AppImage"><img src="docs/botones/linux.svg" width="260" alt="Descargar para Linux"></a>
+&nbsp;
+<a href="../../releases/latest/download/Fabelira-android.apk"><img src="docs/botones/android.svg" width="260" alt="Descargar para Android"></a>
 
 [![Revisado y publicado](../../actions/workflows/publicar.yml/badge.svg)](../../actions/workflows/publicar.yml)
-![Windows y Linux](https://img.shields.io/badge/Windows%20y%20Linux-64%20bits-ffc56b?style=flat-square)
-![Rust](https://img.shields.io/badge/Rust-Slint-ff7a5c?style=flat-square)
+![Windows, Linux y Android](https://img.shields.io/badge/Windows%20·%20Linux%20·%20Android-ffc56b?style=flat-square)
+![10 idiomas](https://img.shields.io/badge/voces-10%20idiomas-8ec5ff?style=flat-square)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-63d9a6?style=flat-square)
 [![Made with Slint](https://img.shields.io/badge/Made%20with-Slint-2379f4?style=flat-square)](https://slint.dev)
 
-[Empezar](#empezar) · [Cómo funciona](#cómo-funciona) · [Privacidad](#privacidad) · [Desarrollo](#desarrollo)
+[Página web](https://fabelira.pages.dev) · [Empezar](#empezar) · [Cómo funciona](#cómo-funciona) · [Privacidad](#privacidad) · [Desarrollo](#desarrollo)
 
-<img src="docs/capturas/demo.gif" width="820" alt="Fabelira creando tres audios a partir de un guion">
+<img src="docs/capturas/demo.gif" width="820" alt="Fabelira crea un audio a partir de un guion con tres personajes">
 
-<sub>Demostración con el motor simulado y acelerada. <a href="docs/capturas/demo.mp4">Verla en video con el sonido de una voz real</a>.</sub>
+<sub>Demostración con el motor simulado y acelerada. <a href="docs/capturas/demo.mp4">Escucha las voces en este video de un minuto</a>.</sub>
 
 </div>
 
@@ -46,6 +48,12 @@ Las voces se crean en Google Colab: tu computadora o tu teléfono solo muestra l
 | ![Pantalla principal](docs/capturas/principal.png) | ![Avance](docs/capturas/avance.png) |
 | **Recoge tus audios** | **Entra una sola vez** |
 | ![Resultado](docs/capturas/listo.png) | ![Inicio de sesión](docs/capturas/inicio.png) |
+
+### En el teléfono
+
+La aplicación de Android hace lo mismo: escribes o abres el guion, eliges las voces y escuchas los audios desde tu Drive. Puedes bloquear el teléfono mientras se crean, porque te avisa al terminar.
+
+<p align="center"><img src="docs/capturas/android.png" width="760" alt="Fabelira en Android: el guion por personajes, la lista de voces y el audio terminado"></p>
 
 ## Empezar
 
@@ -97,13 +105,13 @@ En Colab, [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) crea las tomas y [fas
 ## Privacidad
 
 - **Sin servidores propios, sin registro de uso y sin publicidad.** Tu guion solo va a tu propia cuenta de Google. Además, la aplicación pregunta a GitHub si hay una versión nueva, y la máquina de Colab baja los modelos de Hugging Face y PyPI.
-- **La sesión queda en la cartera de contraseñas de tu equipo.** Nunca se escribe en un archivo ni se manda a la máquina de Colab: esa solo recibe direcciones de subida de un solo uso.
+- **En Windows y Linux, la sesión queda en la cartera de contraseñas de tu equipo.** Nunca se escribe en un archivo ni se manda a la máquina de Colab: esa solo recibe direcciones de subida de un solo uso.
 - **Solo ve en Drive lo que ella misma creó**, no el resto de tus archivos.
 - **En `~/.local/share/fabelira` (en Windows, `%LOCALAPPDATA%\Fabelira`) quedan** el borrador, las voces elegidas, las frases del último guion, el correo de la cuenta y los tiempos aprendidos.
 - **Todo está explicado sin letra pequeña** en los [términos y condiciones](TERMINOS.md), que también se leen en la pantalla de inicio.
-- **Cambiar → Cerrar sesión en este equipo** borra la sesión y los datos de la cuenta.
+- **Cambiar → Cerrar sesión en este equipo** borra la sesión y los datos de la cuenta en Windows y Linux. En Android, la sesión la administra Google en tu teléfono, y todo se borra al quitar el permiso en Ajustes.
 
-Para quitar la aplicación, cierra antes la sesión. En Windows, desinstálala desde Configuración → Aplicaciones y borra la carpeta `%LOCALAPPDATA%\Fabelira`. En Linux, borra el AppImage y ejecuta:
+Para quitar la aplicación, cierra antes la sesión. En Windows, desinstálala desde Configuración → Aplicaciones y borra la carpeta `%LOCALAPPDATA%\Fabelira`. En Android, desinstálala como cualquier otra: se borra también lo que guardó en el teléfono. En Linux, borra el AppImage y ejecuta:
 
 ```bash
 rm -rf ~/.local/share/fabelira ~/.local/share/applications/fabelira.desktop ~/.local/share/icons/hicolor/*/apps/fabelira.*
@@ -121,6 +129,8 @@ Para trabajar en la interfaz **sin cuenta ni internet**, usa el motor simulado:
 ```bash
 FABELIRA_PROGRAMA=herramientas/demo FABELIRA_DATOS=/tmp/fabelira-demo cargo run
 ```
+
+La aplicación de Android se explica aparte, en [android/README.md](android/README.md).
 
 Pruebas, y creación del paquete en `dist/`:
 
@@ -144,6 +154,7 @@ Los pasos completos están en [CONTRIBUTING.md](CONTRIBUTING.md). Si creas el pa
 
 ```text
 src/            ventana y lógica en Rust
+android/        aplicación de Android (Kotlin) y su núcleo en Rust
 ui/             interfaz en Slint
 motor/          puente con Google (corre en tu equipo)
 motor/colab/    generador de voz (corre en Colab)
