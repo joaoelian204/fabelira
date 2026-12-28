@@ -35,7 +35,17 @@ def tonos(i):
 
 
 L = [
-    {"id": i, "nombre": n, "estilo": e, "detalle": d[0].upper() + d[1:], "mujer": g == "m", "rasgos": R[i], "tono": T[e], "texto": t, "tonos": tonos(i)}
+    {
+        "id": i,
+        "nombre": n,
+        "estilo": e,
+        "detalle": d[0].upper() + d[1:],
+        "mujer": g == "m",
+        "rasgos": R[i],
+        "tono": T[e],
+        "texto": t,
+        "tonos": tonos(i),
+    }
     for i, n, g, e, d, _, t in V
 ]
 O = list(T)
