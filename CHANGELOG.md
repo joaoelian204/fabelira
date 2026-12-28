@@ -4,6 +4,8 @@ Lo que cambia en cada versión, contado para quien usa Fabelira. Los números si
 
 ## [Sin publicar]
 
+## [1.4.0] - 2026-12-28
+
 - **Fabelira llega a Android.** Trae tu guion, elige las voces y escucha los audios desde tu teléfono. Después de la primera descarga, se actualiza desde la propia app.
 
 ## [1.3.0] - 2026-12-24
