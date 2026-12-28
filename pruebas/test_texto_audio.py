@@ -5,7 +5,8 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "motor", "colab"))
 import numpy as np  # noqa: E402
 from audio import acorta, mover, silencios, volumen  # noqa: E402
-from texto import limpio, palabras, trozos, visible  # noqa: E402
+from idiomas import largo  # noqa: E402
+from texto import limpio, palabras, pega, separa, trozos, visible  # noqa: E402
 
 SR = 24000
 
@@ -23,6 +24,18 @@ class Texto(unittest.TestCase):
         t = "Uno dos tres, cuatro cinco. " * 40
         self.assertEqual(palabras(" ".join(trozos(t))), palabras(t))
         self.assertTrue(all(len(x) <= 200 for x in trozos(t)))
+
+    def test_otros_idiomas(self):
+        zh = "昨晚我回到了那座老房子，有人把灯开着。我不敢进去！" * 6
+        self.assertEqual("".join(trozos(zh, "zh")), zh)
+        self.assertTrue(all(largo(x, "zh") <= 200 for x in trozos(zh, "zh")))
+        self.assertEqual(palabras("昨夜、2人が", "ja"), ["昨", "夜", "二", "人", "か"])
+        self.assertEqual(palabras("Straße Nº 21", "de")[0], "strasse")
+        self.assertEqual(palabras("Привет, мой друг!", "ru"), ["привет", "мои", "друг"])
+        self.assertEqual(palabras("I paid 1,200", "en"), palabras("I paid 1200", "en"))
+        self.assertEqual(limpio("I have 3 dogs", "en"), "I have 3 dogs")
+        self.assertEqual(separa("昨夜、古い iPhone を。"), ["昨", "夜、", "古", "い", "iPhone", "を。"])
+        self.assertEqual(pega(separa("昨夜、古いを。Hola, tú")), "昨夜、古いを。Hola, tú")
 
     def test_visible_conserva_las_cifras(self):
         self.assertEqual(visible("En 1908 **pidió** $60.000 😱 — todo"), "En 1908 pidió $60.000, todo")

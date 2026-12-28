@@ -107,7 +107,7 @@ class Director(unittest.TestCase):
 
     def test_en_los_de_risa_no_hay_dramas(self):
         F = [("", "a", None), ("", "b", None), ("", "c", "enojado")]
-        self.assertEqual(director.emociones(F, "TikTok", lambda *_: "1: triste\n2: alegre\n3: normal"), ["normal", "alegre", "enojado"])
+        self.assertEqual(director.emociones(F, "Redes", lambda *_: "1: triste\n2: alegre\n3: normal"), ["normal", "alegre", "enojado"])
 
     def test_guiones_largos_por_ventanas(self):
         veces = []

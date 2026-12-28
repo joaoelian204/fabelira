@@ -3,9 +3,15 @@
 import re
 import unicodedata
 
+from idiomas import ancha, largo
 
-def numeros(t):
+
+def numeros(t, idioma="es"):
     from num2words import num2words as n
+
+    if idioma != "es":  # la voz ya lee las cifras de cada idioma; esto es solo para comparar lo dicho con lo escuchado
+        t = re.sub(r"(?<=\d)[.,\s](?=\d{3}(?!\d))", "", t)
+        return re.sub(r"\d+", lambda m: f" {_cifra(n, m[0], idioma)} ", t)
 
     def dec(m):
         try:
@@ -19,6 +25,13 @@ def numeros(t):
     t = re.sub(r"(\d+(?:[.,]\d+)?)\s?%", lambda m: dec(m[1]) + " por ciento", t)
     t = re.sub(r"\d+(?:[.,]\d+)?", lambda m: dec(m[0]), t)
     return t
+
+
+def _cifra(n, x, idioma):
+    try:
+        return n(int(x), lang=idioma)
+    except (NotImplementedError, OverflowError, ValueError):
+        return x
 
 
 def visible(t):
@@ -36,12 +49,14 @@ def _orden(t):
     return re.sub(r"^[\s,;:.\-]+", "", t)
 
 
-def limpio(t):
-    """Lo que lee la voz: igual que `visible`, con las cifras en palabras."""
-    return _orden(numeros(visible(t)))
+def limpio(t, idioma="es"):
+    """Lo que lee la voz: igual que `visible`. En español, con las cifras en palabras."""
+    return _orden(numeros(visible(t))) if idioma == "es" else visible(t)
 
 
-def trozos(t, tope=200):
+def trozos(t, idioma="es", tope=200):
+    if idioma in ("zh", "ja"):
+        return _trozos_juntos(t, idioma, tope)
     frases = re.findall(r".+?(?:[.!?]+[\"'»”)]*(?=\s|$)|$)", t)
     sal = []
     for f in (x.strip() for x in frases):
@@ -61,6 +76,47 @@ def trozos(t, tope=200):
     return [x for x in sal if re.search(r"\w", x)]
 
 
-def palabras(t):
-    t = unicodedata.normalize("NFD", numeros(t).lower())
-    return re.sub(r"[^a-z0-9 ]", "", "".join(c if unicodedata.category(c) != "Mn" else "" for c in t).replace("-", " ")).split()
+def _trozos_juntos(t, idioma, tope):
+    """Sin espacios entre palabras: se corta despues de un punto y, si no cabe, de una coma."""
+    sal = []
+    for f in re.findall(r".+?(?:[。！？!?]+[」』”’）)]*|\.{3,}|$)", t):
+        while largo(f, idioma) > tope:
+            n = int(tope / largo("a", idioma))
+            k = max(f.rfind(s, n // 3, n) for s in "，、；：,") + 1 or n
+            sal.append(f[:k].strip())
+            f = f[k:]
+        if sal and largo(sal[-1] + f, idioma) < 90:
+            sal[-1] += f
+        else:
+            sal.append(f.strip())
+    return [x for x in sal if re.search(r"\w", x)]
+
+
+def palabras(t, idioma="es"):
+    """Las palabras sin tildes, mayusculas ni signos. En chino y japones, letra por letra."""
+    t = unicodedata.normalize("NFKD", numeros(t, idioma).lower().replace("ß", "ss").replace("-", " "))
+    t = unicodedata.normalize("NFC", "".join(c for c in t if unicodedata.category(c) != "Mn"))
+    t = "".join(f" {c} " if ancha(c) else c for c in t if c.isalnum() or c.isspace())
+    return t.split()
+
+
+def separa(t):
+    """Los trozos que se ven en los subtitulos: palabras o, donde no hay espacios, letras con sus signos."""
+    sal = []
+    for p in t.split():
+        va = ""
+        for i, c in enumerate(p):
+            if va and ((ancha(c) and c.isalnum()) or (ancha(p[i - 1]) and c.isalnum())) and any(x.isalnum() for x in va):
+                sal.append(va)
+                va = ""
+            va += c
+        sal.append(va)
+    return sal
+
+
+def pega(L):
+    """Lo contrario de `separa`: junta con espacios, salvo entre letras chinas o japonesas."""
+    t = ""
+    for x in L:
+        t += (" " if t and not (ancha(t[-1]) or ancha(x[0])) else "") + x
+    return t

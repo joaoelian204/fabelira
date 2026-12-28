@@ -16,6 +16,7 @@ import traceback
 import director
 from audio import acorta, afinar, mover, silencios, volumen
 from identidad import SUYA, propia
+from idiomas import IDIOMAS, PARECIDO, largo
 from montaje import guardar_frases, leer_frases, montar, unir
 from subida import subir
 from subtitulos import srt, tiempos
@@ -74,9 +75,9 @@ def main():
     refs = {}
     huellas = {}
 
-    def crear(textos, R, sem, temp=0.9):
+    def crear(textos, idiomas, R, sem, temp=0.9):
         torch.manual_seed(sem)
-        largo = max(map(len, textos))
+        tope = int(max(map(largo, textos, idiomas)) * 1.5) + 60
         fuera = None
         for n in (len(textos), 5, 1):  # si no cabe en la memoria de la tarjeta, de menos en menos
             try:
@@ -85,9 +86,9 @@ def main():
                     b = textos[i : i + n]
                     w, sr = M.generate_voice_clone(
                         text=b,
-                        language=["Spanish"] * len(b),
+                        language=[IDIOMAS[x] for x in idiomas[i : i + n]],
                         voice_clone_prompt=R[i : i + n],
-                        max_new_tokens=int(largo * 1.5) + 60,
+                        max_new_tokens=tope,
                         temperature=temp,
                         subtalker_temperature=temp,
                     )
@@ -99,15 +100,20 @@ def main():
                 torch.cuda.empty_cache()
         raise fuera
 
-    def oir(w, sr):
+    def oir(w, sr, idioma):
         seg, _ = oido.transcribe(
             librosa.resample(w, orig_sr=sr, target_sr=16000),
-            language="es",
+            language=idioma,
             beam_size=2,
             word_timestamps=True,
             condition_on_previous_text=False,
         )
         return afinar(w, sr, [(p.word, p.start, p.end) for s in seg for p in (s.words or [])])
+
+    def acento(w, sr, idioma):  # cuanto suena a ese idioma (1 = seguro). Las voces se grabaron en español y a veces se les nota
+        if idioma == "es" or len(w) < sr:
+            return 1.0
+        return dict(oido.detect_language(librosa.resample(w, orig_sr=sr, target_sr=16000))[2]).get(idioma, 0.0)
 
     def recorta(w, ps, sr):  # quita silencios y ruidos antes y despues de la voz. Devuelve tambien donde empezo a contar
         if not ps:
@@ -175,6 +181,9 @@ def main():
             huellas[voz] = huella(*sf.read(B + "/" + v["ref"], dtype="float32"))
         return refs[g["ref"]]
 
+    def clave(f):  # cada idioma tiene su ritmo
+        return f["voz"] if f["idioma"] == "es" else f"{f['voz']} {f['idioma']}"
+
     def tomar(J, F, sem, tomas, vels, avisar=lambda n: None):
         """Graba las frases `F`: varias tomas de cada una y se queda la mejor. Deja en cada frase su audio y sus tiempos."""
         for a in range(0, len(F), LOTE):
@@ -184,19 +193,19 @@ def main():
             for vez in range(3):
                 pide = [f for f in falta for _ in range(tomas)]
                 R = [referencia(J, f["voz"], f["tono"]) for f in pide]
-                ws, sr = crear([f["texto"] for f in pide], R, sem + 101 * vez + a, 0.9 if vez < 2 else 0.7)
+                ws, sr = crear([f["texto"] for f in pide], [f["idioma"] for f in pide], R, sem + 101 * vez + a, 0.9 if vez < 2 else 0.7)
                 for f, w in zip(pide, ws):
-                    largo = len(f["texto"])
+                    mide = largo(f["texto"], f["idioma"])
                     pausa = J["voces"][f["voz"]].get("pausa", 0.5)
-                    ps = oir(w, sr) if len(w) > sr // 5 and np.isfinite(w).all() else []
+                    ps = oir(w, sr, f["idioma"]) if len(w) > sr // 5 and np.isfinite(w).all() else []
                     fid = difflib.SequenceMatcher(
-                        None, palabras(f["texto"]), palabras(" ".join(p for p, _, _ in ps)), autojunk=False
+                        None, palabras(f["texto"], f["idioma"]), palabras(" ".join(p for p, _, _ in ps), f["idioma"]), autojunk=False
                     ).ratio()
                     w, ini = recorta(w, ps, sr)
                     lentas = sum((b - c) / sr - pausa for c, b in silencios(w, sr, pausa + 0.15))
                     w, cortes = acorta(w, sr, pausa)
-                    vel = largo / (len(w) / sr) / RITMO.get(f["tono"], 1)
-                    if vel < 6 and largo > 25:
+                    vel = mide / (len(w) / sr) / RITMO.get(f["tono"], 1)
+                    if vel < 6 and mide > 25:
                         fid -= 0.15  # demasiado largo para el texto: se quedo colgada
 
                     def pasa(s, ini=ini, cortes=cortes, n=len(w)):  # del audio entero al recortado
@@ -207,6 +216,7 @@ def main():
                             "f": fid,
                             "vel": vel,
                             "voz": parecido(w, sr, f["voz"]),
+                            "acento": acento(w, sr, f["idioma"]),
                             "lentas": lentas,
                             "roto": float((np.abs(w) > 0.995).mean() > 0.0005),
                             "w": w,
@@ -215,41 +225,43 @@ def main():
                     )
 
                 def sirve(t, f):  # dice el texto y suena al personaje; en una frase muy corta no se puede saber quien es
-                    bien = t["f"] >= (1.0 if len(palabras(f["texto"])) < 6 else 0.95)
-                    return bien and (t["voz"] >= SUYA or len(t["w"]) < 1.5 * sr or vez > 0)
+                    corta = len(palabras(f["texto"], f["idioma"])) < 6
+                    bien = t["f"] >= PARECIDO.get(f["idioma"], 1.0 if corta else 0.95)
+                    return bien and (vez > 0 or t["acento"] >= 0.6 and (t["voz"] >= SUYA or len(t["w"]) < 1.5 * sr))
 
                 falta = [f for f in falta if not any(sirve(t, f) for t in T[id(f)])]
                 print(f"lote {a} vez {vez}: {len(pide)} tomas, repetir {len(falta)}, {time.time() - t0:.0f} s", flush=True)
                 if not falta:
                     break
             for f in lote:  # primero que diga bien el texto; despues, voz, ritmo y pausas
-                v = vels.setdefault(f["voz"], {"L": [], "x": None})
-                normal = float(np.median(v["L"] + [t["vel"] for g in lote if g["voz"] == f["voz"] for t in T[id(g)]]))
+                v = vels.setdefault(clave(f), {"L": [], "x": None})
+                normal = float(np.median(v["L"] + [t["vel"] for g in lote if clave(g) == clave(f) for t in T[id(g)]]))
 
                 def nota(t, normal=normal):
                     return (
                         4 * min(t["f"], 1)
                         + 2 * t["voz"]
+                        + t["acento"]
                         - 0.8 * abs(float(np.log(t["vel"] / normal)))
                         - 0.15 * min(t["lentas"], 2)
                         - t["roto"]
                     )
 
                 g = max(T[id(f)], key=nota)
-                f.update(w=g["w"], fid=round(g["f"], 3), pal=tiempos(f["dice"], g["oidas"], len(g["w"]) / sr), vel=g["vel"])
+                f.update(w=g["w"], fid=round(g["f"], 3), pal=tiempos(f["dice"], g["oidas"], len(g["w"]) / sr, f["idioma"]), vel=g["vel"])
                 print(
-                    f"elegida {f['parte']} {f['voz']} {f['tono']}",
+                    f"elegida {f['parte']} {f['voz']} {f['tono']} {f['idioma']}",
                     " | ".join(
-                        f"{'*' if t is g else ' '}texto {t['f']:.2f} voz {t['voz']:.2f} ritmo {t['vel']:.1f} nota {nota(t):.2f}"
+                        f"{'*' if t is g else ' '}texto {t['f']:.2f} voz {t['voz']:.2f} acento {t['acento']:.2f} ritmo {t['vel']:.1f} nota {nota(t):.2f}"
                         for t in T[id(f)]
                     ),
                     flush=True,
                 )
             for f in lote:
-                vels[f["voz"]]["L"].append(f["vel"])
+                vels[clave(f)]["L"].append(f["vel"])
             for f in lote:
-                v = vels[f["voz"]]
-                if v["x"] is None:  # igual en todo el guion para cada voz
+                v = vels[clave(f)]
+                if v["x"] is None:  # igual en todo el guion para cada voz y cada idioma
                     v["x"] = min(1.12, max(1.0, J["voces"][f["voz"]].get("ritmo", 14) / float(np.median(v["L"]))))
                 acelera(f, v["x"], sr)
                 # todas las voces igual de fuertes; quien grita, algo mas, y quien susurra, algo menos
@@ -275,9 +287,20 @@ def main():
         F = []
         for i, p in enumerate(P):
             for x in p["frases"]:
-                for t in trozos(visible(x["texto"])):
-                    F.append({"parte": i, "dice": t, "texto": limpio(t), "quien": x["quien"], "voz": x["voz"], "tono": x.get("tono")})
-        F = [f for f in F if palabras(f["texto"])]
+                k = x.get("idioma", "es")
+                for t in trozos(visible(x["texto"]), k):
+                    F.append(
+                        {
+                            "parte": i,
+                            "dice": t,
+                            "texto": limpio(t, k),
+                            "quien": x["quien"],
+                            "voz": x["voz"],
+                            "tono": x.get("tono"),
+                            "idioma": k,
+                        }
+                    )
+        F = [f for f in F if palabras(f["texto"], f["idioma"])]
         if not F:
             raise ValueError("SIN_TEXTO")
         estado(num=J["num"], fase="generando", hecho=0, total=sum(len(f["texto"]) for f in F), parte=1, partes=len(P), archivos=[])
@@ -322,12 +345,22 @@ def main():
         f = F[r["n"]]
         J = {**U["encargo"], **J}
         dice = visible(r.get("texto") or f["dice"])
-        nueva = {**f, "dice": dice, "texto": limpio(dice), "tono": r.get("tono") or f["tono"], "veces": f.get("veces", 0) + 1}
-        if not palabras(nueva["texto"]):
+        for g in F:
+            g.setdefault("idioma", "es")  # lo grabado con una version anterior
+        k = r.get("idioma") or f["idioma"]
+        nueva = {
+            **f,
+            "dice": dice,
+            "texto": limpio(dice, k),
+            "tono": r.get("tono") or f["tono"],
+            "idioma": k,
+            "veces": f.get("veces", 0) + 1,
+        }
+        if not palabras(nueva["texto"], k):
             raise ValueError("SIN_TEXTO")
         n = len(nueva["texto"])
         estado(num=J["num"], fase="generando", hecho=0, total=n, parte=1, partes=1, archivos=[])
-        vels = {k: {"L": [g["vel"] for g in F if g["voz"] == k], "x": x} for k, x in U["vels"].items()}
+        vels = {k: {"L": [g["vel"] for g in F if clave(g) == k], "x": x} for k, x in U["vels"].items()}
         sr = tomar(J, [nueva], 5000 + 17 * nueva["veces"], 4, vels)
         estado(hecho=n)
         F = [*F[: r["n"]], nueva, *F[r["n"] + 1 :]]
@@ -363,8 +396,8 @@ def main():
     r = M.create_voice_clone_prompt(
         ref_audio=(np.random.default_rng(1).normal(0, 0.01, 48000).astype("float32"), 24000), x_vector_only_mode=True
     )
-    w, sr = crear(["Hola, ¿qué tal?"], r, 1)
-    oir(w[0], sr)
+    w, sr = crear(["Hola, ¿qué tal?"], ["es"], r, 1)
+    oir(w[0], sr, "es")
     print("cargado", round(time.time() - t0), "s", flush=True)
     estado(fase="libre", num=0)
     hilo.start()
