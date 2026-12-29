@@ -78,3 +78,16 @@ Si rompe algo que ya funcionaba, lleva `!`: `feat(motor)!: cambia el formato de 
 3. Abre el pull request y únelo cuando todo esté en verde.
 
 Al llegar a `main`, GitHub crea los paquetes de Linux, Windows y Android con el mismo número, los prueba, firma el APK y publica todo junto. A quienes ya usan Fabelira les aparece **Actualizar**. Si no cambias el número, el cambio se une pero no se publica nada.
+
+## Mantenimiento
+
+Lo que hace GitHub solo, sin que nadie toque el proyecto:
+
+| Cuándo | Qué hace |
+|---|---|
+| El día 1 | Dependabot propone actualizar las bibliotecas que ya cumplieron su plazo: 14 días un arreglo, 30 lo demás |
+| Cada día | Une, como mucho, una actualización pequeña que haya pasado todas las revisiones (`herramientas/aceptar.py`) |
+| Cada lunes | Busca fallos de seguridad y servicios caídos. Si encuentra algo, abre un issue (`herramientas/vigilar.sh`) |
+| El día 15 | Si hay algo que publicar, prepara la versión y avisa con un issue (`herramientas/mantenimiento.sh`) |
+
+Esperan siempre a una persona: los cambios grandes, los arreglos de seguridad, las automatizaciones, `google-colab-cli` y publicar una versión. Ninguna prueba crea un audio de verdad, así que hazlo tú antes de publicar.
