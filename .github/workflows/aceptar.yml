@@ -1,0 +1,27 @@
+# Cada día une, como mucho, una actualización pequeña de Dependabot que ya esperó su plazo y pasó todas las revisiones.
+# Corre siempre el código de main, nunca el del cambio. No publica nada: eso lo hace una versión nueva.
+name: Aceptar actualizaciones pequeñas
+on:
+  schedule:
+    - cron: "43 8 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: aceptar
+  cancel-in-progress: false
+jobs:
+  aceptar:
+    name: Unir la que esté lista
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # unir
+      pull-requests: write
+      checks: read # ver si pasó las revisiones
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: python3 herramientas/aceptar.py "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
