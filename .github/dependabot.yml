@@ -1,34 +1,39 @@
 # Propone cambios cuando sale una versión nueva de una biblioteca. Pasan por las mismas revisiones que todo lo demás.
+# Nada recién salido: un arreglo espera 14 días y lo demás, 30. Los arreglos de seguridad no esperan.
+# Lo que va en los grupos «arreglos» y «mejoras» puede entrar solo (herramientas/aceptar.py). Lo que llega suelto lo decide una persona.
 version: 2
 updates:
   - package-ecosystem: cargo
     directory: /
     schedule: { interval: monthly }
     commit-message: { prefix: deps }
-    cooldown: { default-days: 7 }
+    cooldown: { default-days: 30, semver-patch-days: 14 }
     ignore: [{ dependency-name: fontique }] # tiene que ser la misma versión que usa Slint: se sube a mano, con él
-    groups: { rust: { patterns: ["*"], update-types: [minor, patch] } }
+    groups: { arreglos: { patterns: ["*"], update-types: [patch] }, mejoras: { patterns: ["*"], update-types: [minor] } }
   - package-ecosystem: cargo
     directory: /android/nucleo
     schedule: { interval: monthly }
     commit-message: { prefix: deps }
-    cooldown: { default-days: 7 }
-    groups: { rust-android: { patterns: ["*"], update-types: [minor, patch] } }
+    cooldown: { default-days: 30, semver-patch-days: 14 }
+    groups: { arreglos: { patterns: ["*"], update-types: [patch] }, mejoras: { patterns: ["*"], update-types: [minor] } }
   - package-ecosystem: gradle
     directory: /android
     schedule: { interval: monthly }
     commit-message: { prefix: deps }
-    cooldown: { default-days: 7 }
-    groups: { android: { patterns: ["*"] } }
+    cooldown: { default-days: 30, semver-patch-days: 14 }
+    groups: { arreglos: { patterns: ["*"], update-types: [patch] }, mejoras: { patterns: ["*"], update-types: [minor] } }
   - package-ecosystem: pip
     directory: /motor
     schedule: { interval: monthly }
     commit-message: { prefix: deps }
-    cooldown: { default-days: 7 }
-    groups: { python: { patterns: ["*"] } }
+    cooldown: { default-days: 30, semver-patch-days: 14 }
+    # google-colab-cli va suelta: las pruebas simulan Colab, así que hay que crear un audio de verdad antes de aceptarla
+    groups:
+      arreglos: { patterns: ["*"], exclude-patterns: [google-colab-cli], update-types: [patch] }
+      mejoras: { patterns: ["*"], exclude-patterns: [google-colab-cli], update-types: [minor] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
     commit-message: { prefix: deps }
-    cooldown: { default-days: 7 }
-    groups: { automatizaciones: { patterns: ["*"] } }
+    cooldown: { default-days: 14 }
+    groups: { automatizaciones: { patterns: ["*"] } } # nunca entran solas: trabajan cerca de la llave que firma el APK
