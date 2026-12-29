@@ -1,0 +1,11 @@
+# Fallos conocidos de las bibliotecas de preparar.sh que ya se miraron y no afectan a Fabelira. Los nuevos sí avisan.
+# Revisados el 2026-12-28. qwen-tts 0.1.1 exige transformers 4.57.3 y accelerate 1.12.0: no se pueden subir sin cambiar de motor.
+# Todos necesitan un modelo malicioso, y aquí solo se cargan modelos fijados a una versión exacta (bajar.py), en una máquina que se borra.
+PYSEC-2025-217     # convertir modelos X-CLIP: no se usa
+PYSEC-2026-2288    # reanudar un entrenamiento: no se entrena nada
+PYSEC-2026-2289    # config.json malicioso: el que se carga está fijado
+PYSEC-2026-2290    # modelos LightGlue: no se usan
+PYSEC-2026-3929    # guardar un modelo ajeno: no se guarda ninguno
+PYSEC-2026-4174    # código propio de un modelo ajeno: no se pide
+CVE-2026-145808    # «transformers serve»: no se arranca
+PYSEC-2026-3804    # pesos por partes con rutas falsas: los que se cargan están fijados

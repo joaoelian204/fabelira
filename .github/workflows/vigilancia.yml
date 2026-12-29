@@ -1,0 +1,81 @@
+# Cada lunes busca lo que se estropea aunque nadie toque el código: fallos de seguridad nuevos y servicios que dejan de responder.
+# Si encuentra algo, abre un issue y lo asigna. Cuando todo vuelve a estar bien, lo cierra.
+name: Vigilancia
+on:
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: vigilancia
+  cancel-in-progress: false
+jobs:
+  seguridad:
+    uses: ./.github/workflows/seguridad.yml
+    permissions:
+      contents: read
+      security-events: write
+
+  avisos:
+    name: Avisos del código sin resolver
+    needs: seguridad
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      security-events: read
+    steps:
+      # No dice cuáles: los registros son públicos y el detalle, no
+      - run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/code-scanning/alerts?state=open&ref=refs/heads/main" --jq length)
+          if [ "$n" != 0 ]; then echo "Hay algo pendiente en la pestaña Security"; exit 1; fi
+        env: { GH_TOKEN: "${{ github.token }}" }
+
+  servicios:
+    name: Servicios y bibliotecas de Colab
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: bash herramientas/vigilar.sh "$GITHUB_REPOSITORY"
+
+  avisar:
+    name: Avisar
+    needs: [seguridad, avisos, servicios]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DUENO: ${{ github.repository_owner }}
+      SEGURIDAD: ${{ needs.seguridad.result }}
+      AVISOS: ${{ needs.avisos.result }}
+      SERVICIOS: ${{ needs.servicios.result }}
+      TITULO: La vigilancia semanal encontró algo
+      PAGINA: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - run: |
+          abierto=$(gh issue list --state open --author "app/github-actions" --limit 100 --json number,title \
+            --jq "[.[] | select(.title == \"$TITULO\")][0].number // empty")
+          if [ "$SEGURIDAD$AVISOS$SERVICIOS" = successsuccesssuccess ]; then
+            if [ -n "$abierto" ]; then gh issue close "$abierto" --comment "Todo vuelve a estar bien."; fi
+            exit 0
+          fi
+          bien() { if [ "$1" = success ]; then echo "bien"; else echo "**hay que mirarlo**"; fi; }
+          {
+            echo "- Seguridad del código y de las bibliotecas: $(bien "$SEGURIDAD")"
+            echo "- Avisos del código sin resolver: $(bien "$AVISOS")"
+            echo "- Servicios y bibliotecas de Colab: $(bien "$SERVICIOS")"; echo
+            echo "El motivo está en [esta revisión]($PAGINA/actions/runs/$GITHUB_RUN_ID) y en la pestaña [Security]($PAGINA/security)."
+            echo "Si es una biblioteca con arreglo disponible, mira antes los [pull requests]($PAGINA/pulls): Dependabot suele haberlo propuesto ya."; echo
+            echo "Esto es público: no escribas aquí cómo aprovechar un fallo."
+          } >aviso.md
+          if [ -n "$abierto" ]; then gh issue comment "$abierto" --body-file aviso.md
+          else gh issue create --title "$TITULO" --body-file aviso.md --assignee "$DUENO"; fi
