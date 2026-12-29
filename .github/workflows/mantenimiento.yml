@@ -1,0 +1,71 @@
+# El día 15 prepara una versión de mantenimiento, si hay algo que publicar, y avisa con un issue.
+# Aquí no se publica nada: el pull request lo abre y lo une una persona. Así, además, GitHub corre todas las revisiones,
+# que no arrancan solas en lo que propone un robot.
+name: Versión de mantenimiento
+on:
+  schedule:
+    - cron: "23 9 15 * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: mantenimiento
+  cancel-in-progress: false
+jobs:
+  preparar:
+    name: Preparar y avisar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # subir la rama «mantenimiento»; main está protegida
+      issues: write # avisar
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DUENO: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Preparar el número y las novedades
+        id: preparar
+        run: |
+          if [ "$(gh pr list --head mantenimiento --state open --json number --jq length)" != 0 ]; then
+            echo "Ya hay un pull request de mantenimiento abierto" >>"$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          numero=$(bash herramientas/mantenimiento.sh)
+          echo "numero=$numero" >>"$GITHUB_OUTPUT"
+          echo "Versión: ${numero:-ninguna, no hace falta}" >>"$GITHUB_STEP_SUMMARY"
+      - name: Subir la rama
+        if: steps.preparar.outputs.numero
+        env: { NUMERO: "${{ steps.preparar.outputs.numero }}" }
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C mantenimiento
+          git commit -m "chore(version): prepara la $NUMERO" -- Cargo.toml Cargo.lock CHANGELOG.md
+          gh auth setup-git
+          git push --force origin mantenimiento
+      - name: Avisar
+        if: steps.preparar.outputs.numero
+        env: { NUMERO: "${{ steps.preparar.outputs.numero }}" }
+        run: |
+          titulo="Versión de mantenimiento lista: $NUMERO"
+          viejo=$(gh issue list --state open --author "app/github-actions" --limit 100 --json number,title \
+            --jq '[.[] | select(.title | startswith("Versión de mantenimiento lista"))][0].number // empty')
+          if [ -z "$viejo" ]; then
+            viejo=$(basename "$(gh issue create --title "$titulo" --body "Preparando…" --assignee "$DUENO")")
+          fi
+          asunto=$(jq -rn --arg t "chore(version): prepara la $NUMERO" '$t | @uri')
+          cuerpo=$(jq -rn --arg t "Versión de mantenimiento. Cierra #$viejo" '$t | @uri')
+          {
+            echo "## Qué trae"; echo
+            bash herramientas/version.sh notas; echo
+            echo "## Qué hacer"; echo
+            echo "1. [Abre el pull request]($GITHUB_SERVER_URL/$GH_REPO/compare/main...mantenimiento?expand=1&title=$asunto&body=$cuerpo) y pulsa **Create pull request**."
+            echo "2. Cuando todo esté en verde, entra en **Checks → Paquete** y baja \`Fabelira\` o \`Fabelira-Windows\`."
+            echo "3. Crea un audio corto con esa copia: es lo único que las pruebas no hacen de verdad."
+            echo "4. Si suena bien, une el pull request. La $NUMERO se publica sola y a la gente le aparece **Actualizar**."; echo
+            echo "Si no quieres publicarla, no hagas nada. El mes que viene se vuelve a preparar con lo que se haya juntado."
+          } >aviso.md
+          gh issue edit "$viejo" --title "$titulo" --body-file aviso.md
